@@ -1,0 +1,8 @@
+{
+  "name": "Remix Ateliê Passarinhos Kids — Gerador de Vídeos 1920×1080",
+  "description": "Estúdio de criação de vídeos 1920×1080 para canais infantis no YouTube com sequências aleatórias de passarinhos artesanais.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
