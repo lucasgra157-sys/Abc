@@ -1,14 +1,21 @@
 import { memo } from 'react';
 import { Shuffle } from 'lucide-react';
 import { LETTER_IDS, LETTERS, STYLES } from '../lib/letterEngine';
-import { formatTimecode } from '../lib/videoRenderer';
+import {
+  ENTRANCE_ANIMS,
+  EXIT_ANIMS,
+  IDLE_ANIMS,
+  formatTimecode,
+} from '../lib/videoRenderer';
 import type {
   BackdropTheme,
+  EntranceAnimId,
+  ExitAnimId,
+  IdleAnimId,
   LetterId,
   LetterStyleId,
   SequenceOrderMode,
   SequenceSettings,
-  TransitionStyle,
 } from '../types/studio';
 
 interface ControlPanelProps {
@@ -44,11 +51,6 @@ const BACKDROPS: { id: BackdropTheme; label: string }[] = [
   { id: 'artepop', label: 'Arte Pop' },
 ];
 
-const TRANSITIONS: { id: TransitionStyle; label: string }[] = [
-  { id: 'pulo', label: 'Pulo alegre' },
-  { id: 'deslize', label: 'Deslize suave' },
-  { id: 'nuvem', label: 'Suave' },
-];
 
 const ORDER_MODES: { id: SequenceOrderMode; label: string }[] = [
   { id: 'az', label: 'Ordem A → Z' },
@@ -289,7 +291,7 @@ export const ControlPanel = memo(function ControlPanel({
             </button>
           )}
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex max-h-44 flex-wrap gap-1.5 overflow-y-auto pr-1">
           {STYLES.map((st) => {
             const active = settings.enabledStyles.includes(st.id);
             return (
@@ -298,7 +300,7 @@ export const ControlPanel = memo(function ControlPanel({
                 type="button"
                 onClick={() => toggleStyle(st.id)}
                 aria-pressed={active}
-                className={`cursor-pointer whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`cursor-pointer whitespace-nowrap rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
                   active
                     ? 'border-[#2c7a73] bg-[#e9f4f2] text-[#1d544f]'
                     : 'border-[#d6dcd4] bg-[#f8faf7] text-[#56645e] hover:text-[#1d2421]'
@@ -313,8 +315,8 @@ export const ControlPanel = memo(function ControlPanel({
 
       <hr className="border-[#e6ebe4]" />
 
-      {/* 4. Backdrop & Transition */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {/* 4. Backdrop & Animations */}
+      <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
           <h2 className="text-xs font-bold tracking-wider text-[#56645e] uppercase">
             Cenário 16:9
@@ -341,43 +343,120 @@ export const ControlPanel = memo(function ControlPanel({
           </div>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <h2 className="text-xs font-bold tracking-wider text-[#56645e] uppercase">
-            Transição
-          </h2>
-          <div className="flex flex-wrap gap-1.5">
-            {TRANSITIONS.map((t) => {
-              const active = settings.transitionStyle === t.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => onChangeSettings({ transitionStyle: t.id })}
-                  aria-pressed={active}
-                  className={`cursor-pointer whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                    active
-                      ? 'border-[#2c7a73] bg-[#2c7a73] text-white'
-                      : 'border-[#d6dcd4] bg-[#f8faf7] text-[#1d2421] hover:bg-[#eef1ec]'
-                  }`}
-                >
-                  {t.label}
-                </button>
-              );
-            })}
-          </div>
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          <label className="flex flex-col gap-1.5">
+            <span className="text-xs font-bold tracking-wider text-[#56645e] uppercase">
+              Entrada
+            </span>
+            <select
+              value={settings.entranceMode}
+              onChange={(e) =>
+                onChangeSettings({
+                  entranceMode: e.target.value as 'auto' | EntranceAnimId,
+                })
+              }
+              className="rounded-lg border border-[#d6dcd4] bg-[#f8faf7] px-2.5 py-2 text-xs font-medium text-[#1d2421] focus:border-[#2c7a73] focus:outline-none"
+            >
+              <option value="auto">Aleatória (sorteada)</option>
+              {ENTRANCE_ANIMS.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1.5">
+            <span className="text-xs font-bold tracking-wider text-[#56645e] uppercase">
+              Contínua
+            </span>
+            <select
+              value={settings.idleMode}
+              onChange={(e) =>
+                onChangeSettings({
+                  idleMode: e.target.value as 'auto' | IdleAnimId,
+                })
+              }
+              className="rounded-lg border border-[#d6dcd4] bg-[#f8faf7] px-2.5 py-2 text-xs font-medium text-[#1d2421] focus:border-[#2c7a73] focus:outline-none"
+            >
+              <option value="auto">Aleatória (sorteada)</option>
+              {IDLE_ANIMS.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1.5">
+            <span className="text-xs font-bold tracking-wider text-[#56645e] uppercase">
+              Saída
+            </span>
+            <select
+              value={settings.exitMode}
+              onChange={(e) =>
+                onChangeSettings({
+                  exitMode: e.target.value as 'auto' | ExitAnimId,
+                })
+              }
+              className="rounded-lg border border-[#d6dcd4] bg-[#f8faf7] px-2.5 py-2 text-xs font-medium text-[#1d2421] focus:border-[#2c7a73] focus:outline-none"
+            >
+              <option value="auto">Aleatória (sorteada)</option>
+              {EXIT_ANIMS.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.label}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
       </div>
 
       {/* 5. Kids Channel Overlays */}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-[#1d2421]">
+        <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-[#1d2421] sm:col-span-2">
           <input
             type="checkbox"
-            checked={settings.showLabels}
+            checked={settings.showWordCards}
+            onChange={(e) =>
+              onChangeSettings({ showWordCards: e.target.checked })
+            }
+            className="h-4 w-4 accent-[#2c7a73]"
+          />
+          <span>Exibir quadros com palavras da letra</span>
+        </label>
+
+        <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-[#1d2421] sm:col-span-2">
+          <input
+            type="checkbox"
+            checked={settings.focusChoreography}
+            onChange={(e) =>
+              onChangeSettings({ focusChoreography: e.target.checked })
+            }
+            className="h-4 w-4 accent-[#2c7a73]"
+          />
+          <span>
+            {settings.showWordCards
+              ? 'Acender letra quando nomeada e encolher para o exemplo'
+              : 'Acender letra quando nomeada'}
+          </span>
+        </label>
+
+        <label
+          className={`flex items-center gap-2.5 text-xs font-medium ${
+            settings.showWordCards
+              ? 'cursor-pointer text-[#1d2421]'
+              : 'cursor-not-allowed text-[#94a09a]'
+          }`}
+        >
+          <input
+            type="checkbox"
+            checked={settings.showWordCards && settings.showLabels}
+            disabled={!settings.showWordCards}
             onChange={(e) => onChangeSettings({ showLabels: e.target.checked })}
             className="h-4 w-4 accent-[#2c7a73]"
           />
-          <span>Letra e palavra na tela</span>
+          <span>Cartão inferior (A de Abelha)</span>
         </label>
 
         <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-[#1d2421]">

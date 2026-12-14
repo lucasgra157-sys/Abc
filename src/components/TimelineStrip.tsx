@@ -96,6 +96,7 @@ interface TimelineStripProps {
   activeSceneIndex: number;
   totalDuration: number;
   isAzOrder: boolean;
+  showWordCards: boolean;
   onSelectScene: (index: number) => void;
   onRerollScene: (id: string) => void;
   onEditScene: (scene: SceneItem) => void;
@@ -108,6 +109,7 @@ export const TimelineStrip = memo(function TimelineStrip({
   activeSceneIndex,
   totalDuration,
   isAzOrder,
+  showWordCards,
   onSelectScene,
   onRerollScene,
   onEditScene,
@@ -232,7 +234,7 @@ export const TimelineStrip = memo(function TimelineStrip({
                   <LetterThumb letterCfg={scene.letter} />
                   <div className="mt-2 flex items-baseline justify-between gap-1">
                     <span className="truncate text-sm font-semibold text-[#1d2421]">
-                      {def.id} · {def.exemplo}
+                      {showWordCards ? `${def.id} · ${def.exemplo}` : def.nome}
                     </span>
                     <span className="font-mono-nums shrink-0 text-[11px] text-[#56645e]">
                       {formatTimecode(start)}

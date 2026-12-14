@@ -1,19 +1,49 @@
+import { drawWordIllustration } from './exampleIllustrations';
 import {
   LETTERS,
   STYLES,
+  VB,
   getCachedLetterCanvas,
   mixColor,
   renderLetterToCanvas,
 } from './letterEngine';
 import type { KidsAudioEngine } from './audioEngine';
 import type {
+  EntranceAnimId,
+  ExitAnimId,
+  IdleAnimId,
   SceneItem,
   SequenceSettings,
-  TransitionStyle,
 } from '../types/studio';
 
 export const VIDEO_WIDTH = 1920;
 export const VIDEO_HEIGHT = 1080;
+
+export const ENTRANCE_ANIMS: { id: EntranceAnimId; label: string }[] = [
+  { id: 'pulo_squash', label: 'Pulo elástico com squash' },
+  { id: 'desenho', label: 'Desenho à mão se traçando' },
+  { id: 'montagem', label: 'Montagem de peças' },
+  { id: 'balao_infla', label: 'Letra balão' },
+  { id: 'carimbo', label: 'Carimbo com estrelinhas' },
+  { id: 'origami', label: 'Origami desdobrando' },
+];
+
+export const IDLE_ANIMS: { id: IdleAnimId; label: string }[] = [
+  { id: 'respiracao', label: 'Respiração sutil' },
+  { id: 'rede', label: 'Balanço de rede' },
+  { id: 'flutuacao', label: 'Flutuação' },
+  { id: 'olhinhos', label: 'Olhinhos que seguem' },
+  { id: 'piscadinha', label: 'Piscadinha' },
+  { id: 'brilho', label: 'Brilho que passa' },
+  { id: 'gelatina', label: 'Ondulação gelatinosa' },
+];
+
+export const EXIT_ANIMS: { id: ExitAnimId; label: string }[] = [
+  { id: 'baloes', label: 'Voo com balões' },
+  { id: 'estrelas', label: 'Desmanche em estrelas' },
+  { id: 'sorvete', label: 'Derrete como sorvete' },
+  { id: 'portinha', label: 'Portinha mágica' },
+];
 
 const easeOutBack = (t: number): number => {
   const c1 = 1.70158;
@@ -25,6 +55,57 @@ const easeInOutCubic = (t: number): number =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
 const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
+
+const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+
+const smoothstep = (edge0: number, edge1: number, x: number): number => {
+  const t = clamp01((x - edge0) / Math.max(0.0001, edge1 - edge0));
+  return t * t * (3 - 2 * t);
+};
+
+let scratchCanvas: HTMLCanvasElement | null = null;
+function getScratchCanvas(w: number, h: number): HTMLCanvasElement | null {
+  if (typeof document === 'undefined') return null;
+  if (!scratchCanvas) {
+    scratchCanvas = document.createElement('canvas');
+  }
+  if (scratchCanvas.width !== w || scratchCanvas.height !== h) {
+    scratchCanvas.width = w;
+    scratchCanvas.height = h;
+  }
+  return scratchCanvas;
+}
+
+const letterPathCache = new Map<string, Path2D>();
+function getLetterPath2D(letterId: keyof typeof LETTERS): Path2D | null {
+  if (typeof Path2D === 'undefined') return null;
+  const hit = letterPathCache.get(letterId);
+  if (hit) return hit;
+  const p = new Path2D(LETTERS[letterId].path);
+  letterPathCache.set(letterId, p);
+  return p;
+}
+
+function drawStarShape(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  outerR: number,
+  innerR: number,
+  points = 5,
+  rot = 0
+) {
+  ctx.beginPath();
+  for (let i = 0; i < points * 2; i++) {
+    const angle = rot + (i * Math.PI) / points - Math.PI / 2;
+    const r = i % 2 === 0 ? outerR : innerR;
+    const x = cx + Math.cos(angle) * r;
+    const y = cy + Math.sin(angle) * r;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+}
 
 function drawCloud(
   ctx: CanvasRenderingContext2D,
@@ -236,7 +317,6 @@ function drawBackdrop(
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
 
-    // Perspective neon grid floor
     ctx.save();
     ctx.strokeStyle = 'rgba(34, 211, 238, 0.28)';
     ctx.lineWidth = 2.5;
@@ -259,7 +339,6 @@ function drawBackdrop(
     }
     ctx.restore();
 
-    // Glowing neon rings & bokeh
     const pulse = 1 + Math.sin(globalTime * 2.2) * 0.04;
     ctx.save();
     ctx.shadowBlur = 32;
@@ -278,7 +357,6 @@ function drawBackdrop(
     ctx.stroke();
     ctx.restore();
 
-    // Floating neon light pills
     const bars = [
       { x: 180, y: 230, c: '#22d3ee' },
       { x: 1640, y: 210, c: '#f472b6' },
@@ -307,7 +385,6 @@ function drawBackdrop(
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
 
-    // Drafting grid
     ctx.strokeStyle = 'rgba(92, 60, 30, 0.1)';
     ctx.lineWidth = 2;
     for (let x = 0; x < VIDEO_WIDTH; x += 96) {
@@ -362,7 +439,6 @@ function drawBackdrop(
     drawGear(1690, 290, 165, 14, -globalTime * 0.2, '#b97c36', '#5c3817');
     drawGear(1490, 510, 92, 9, globalTime * 0.35, '#d59d4a', '#6d451d');
 
-    // Warm workbench floor
     ctx.fillStyle = '#7e5534';
     ctx.fillRect(0, 845, VIDEO_WIDTH, 235);
     ctx.fillStyle = '#a37146';
@@ -375,7 +451,6 @@ function drawBackdrop(
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
 
-    // Twinkling stars
     for (let i = 0; i < 36; i++) {
       const sx = (i * 197 + 60) % VIDEO_WIDTH;
       const sy = (i * 89 + 40) % 580;
@@ -386,7 +461,6 @@ function drawBackdrop(
       ctx.fill();
     }
 
-    // Flowing Aurora ribbons
     const bands = [
       { y: 240, c1: 'rgba(56, 239, 125, 0.35)', c2: 'rgba(34, 211, 238, 0.25)', sp: 0.7 },
       { y: 340, c1: 'rgba(168, 85, 247, 0.32)', c2: 'rgba(236, 72, 153, 0.24)', sp: -0.55 },
@@ -410,7 +484,6 @@ function drawBackdrop(
       ctx.fill();
     });
 
-    // Snowy mountains silhouette
     ctx.fillStyle = '#142647';
     ctx.beginPath();
     ctx.moveTo(0, 900);
@@ -431,7 +504,6 @@ function drawBackdrop(
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
 
-    // Subtle pastel polka-dots
     ctx.fillStyle = 'rgba(225, 168, 178, 0.25)';
     for (let y = 80; y < VIDEO_HEIGHT - 80; y += 110) {
       for (let x = 80; x < VIDEO_WIDTH - 40; x += 130) {
@@ -441,7 +513,6 @@ function drawBackdrop(
       }
     }
 
-    // Scalloped lace top & bottom borders
     ctx.fillStyle = '#fffdf9';
     for (let x = 0; x <= VIDEO_WIDTH + 60; x += 72) {
       ctx.beginPath();
@@ -465,7 +536,6 @@ function drawBackdrop(
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
 
-    // Cel-shaded comic sun
     ctx.save();
     ctx.translate(1660, 195);
     ctx.fillStyle = '#ffe140';
@@ -477,7 +547,6 @@ function drawBackdrop(
     ctx.stroke();
     ctx.restore();
 
-    // Comic outlined clouds
     const drawComicCloud = (cx: number, cy: number, sc: number) => {
       ctx.save();
       ctx.translate(cx, cy);
@@ -499,7 +568,6 @@ function drawBackdrop(
     drawComicCloud(cc1, 185, 1.25);
     drawComicCloud(cc2, 265, 0.95);
 
-    // Bold comic green hills with dark ink outlines
     ctx.fillStyle = '#8ee05a';
     ctx.strokeStyle = '#1c211f';
     ctx.lineWidth = 8;
@@ -520,7 +588,6 @@ function drawBackdrop(
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, VIDEO_WIDTH, 740);
 
-    // Giant striped retro sun
     ctx.save();
     const sunGrad = ctx.createLinearGradient(0, 180, 0, 620);
     sunGrad.addColorStop(0, '#ffe600');
@@ -530,7 +597,6 @@ function drawBackdrop(
     ctx.beginPath();
     ctx.arc(960, 460, 250, 0, Math.PI * 2);
     ctx.fill();
-    // Sun horizontal cutouts
     ctx.fillStyle = '#4c0f66';
     for (let y = 470; y < 710; y += 34) {
       const h = 6 + (y - 470) * 0.05;
@@ -538,7 +604,6 @@ function drawBackdrop(
     }
     ctx.restore();
 
-    // Distant purple mountain ridge
     ctx.fillStyle = '#1b0938';
     ctx.beginPath();
     ctx.moveTo(0, 740);
@@ -551,7 +616,6 @@ function drawBackdrop(
     ctx.closePath();
     ctx.fill();
 
-    // Scrolling magenta neon grid floor
     ctx.fillStyle = '#15062b';
     ctx.fillRect(0, 740, VIDEO_WIDTH, 340);
     ctx.strokeStyle = 'rgba(236, 72, 153, 0.72)';
@@ -580,7 +644,6 @@ function drawBackdrop(
     ctx.fillStyle = '#ffe548';
     ctx.fillRect(0, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
 
-    // Pop Art sunburst rays
     ctx.save();
     ctx.translate(960, 540);
     ctx.rotate(globalTime * 0.06);
@@ -600,7 +663,6 @@ function drawBackdrop(
     }
     ctx.restore();
 
-    // Ben-Day halftone dots
     ctx.fillStyle = 'rgba(234, 88, 12, 0.22)';
     for (let y = 40; y < VIDEO_HEIGHT; y += 64) {
       for (let x = 40; x < VIDEO_WIDTH; x += 64) {
@@ -610,7 +672,6 @@ function drawBackdrop(
       }
     }
 
-    // Bold comic framing corners
     ctx.strokeStyle = '#111111';
     ctx.lineWidth = 10;
     ctx.strokeRect(24, 24, VIDEO_WIDTH - 48, VIDEO_HEIGHT - 48);
@@ -653,17 +714,633 @@ function drawMusicNotes(
   ctx.save();
   for (let i = 0; i < 3; i++) {
     const phase = (localTime * 0.7 + i * 0.33) % 1;
-    const x = cx + 225 + i * 48 + Math.sin(phase * Math.PI * 2) * 18;
-    const y = cy - 90 - phase * 125;
+    const x = cx + 195 + i * 44 + Math.sin(phase * Math.PI * 2) * 16;
+    const y = cy - 85 - phase * 115;
     const alpha = Math.sin(phase * Math.PI) * 0.85;
     ctx.fillStyle = color;
     ctx.globalAlpha = Math.max(0, alpha);
     ctx.beginPath();
-    ctx.ellipse(x, y, 11, 8, -0.35, 0, Math.PI * 2);
+    ctx.ellipse(x, y, 10, 7.5, -0.35, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillRect(x + 8, y - 34, 4, 34);
-    ctx.fillRect(x + 8, y - 34, 16, 7);
+    ctx.fillRect(x + 7, y - 32, 3.8, 32);
+    ctx.fillRect(x + 7, y - 32, 15, 6.5);
   }
+  ctx.restore();
+}
+
+function drawNamedSpotlight(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  intensity: number,
+  time: number,
+  accentColor: string
+) {
+  if (intensity <= 0.01) return;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.globalAlpha = intensity;
+
+  const grad = ctx.createRadialGradient(0, 0, 50, 0, 0, 390);
+  grad.addColorStop(0, 'rgba(255, 246, 179, 0.72)');
+  grad.addColorStop(0.45, 'rgba(255, 224, 102, 0.32)');
+  grad.addColorStop(1, 'rgba(255, 224, 102, 0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(0, 0, 390, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.rotate(time * 0.45);
+  for (let i = 0; i < 10; i++) {
+    ctx.rotate((Math.PI * 2) / 10);
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 248, 196, 0.36)' : 'rgba(255, 255, 255, 0.22)';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-26, -340);
+    ctx.lineTo(26, -340);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  ctx.strokeStyle = mixColor(accentColor, '#ffe066', 0.65);
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.arc(0, 0, 265 + Math.sin(time * 8) * 10, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawExampleShowcase(
+  ctx: CanvasRenderingContext2D,
+  scene: SceneItem,
+  alpha: number,
+  popScale: number,
+  localTime: number
+) {
+  if (alpha <= 0.01 || popScale <= 0.05) return;
+  const letterDef = LETTERS[scene.letter.letter];
+  const cardCx = 1235;
+  const cardCy = 465;
+  const cardW = 670;
+  const cardH = 540;
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(cardCx, cardCy);
+  ctx.scale(popScale, popScale);
+
+  // Soft outer glow
+  const glow = ctx.createRadialGradient(0, -10, 80, 0, -10, 420);
+  glow.addColorStop(0, mixColor(scene.letter.accent, '#ffffff', 0.4));
+  glow.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = glow;
+  ctx.globalAlpha = alpha * 0.42;
+  ctx.beginPath();
+  ctx.arc(0, -10, 420, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = alpha;
+
+  // Card surface
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+  ctx.beginPath();
+  ctx.roundRect(-cardW / 2, -cardH / 2, cardW, cardH, 40);
+  ctx.fill();
+
+  ctx.strokeStyle = scene.letter.body;
+  ctx.lineWidth = 6;
+  ctx.stroke();
+
+  // Subtle pastel illustration stage inside card
+  ctx.fillStyle = mixColor(scene.letter.body, '#ffffff', 0.9);
+  ctx.beginPath();
+  ctx.roundRect(-cardW / 2 + 28, -cardH / 2 + 28, cardW - 56, 330, 28);
+  ctx.fill();
+
+  // Animated custom illustration for this letter's word
+  drawWordIllustration(ctx, letterDef.id, 0, -76, 150, localTime);
+
+  // Highlighted word typography (e.g. "Abelha" with highlighted initial letter)
+  const word = letterDef.exemplo;
+  const firstChar = word.charAt(0);
+  const restWord = word.slice(1);
+
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 84px "Bricolage Grotesque", sans-serif';
+  const firstW = ctx.measureText(firstChar).width;
+  ctx.font = '700 72px "Bricolage Grotesque", sans-serif';
+  const restW = ctx.measureText(restWord).width;
+  const totalW = firstW + restW;
+  const startX = -totalW / 2;
+  const wordY = 182;
+
+  ctx.textAlign = 'left';
+  ctx.font = '700 84px "Bricolage Grotesque", sans-serif';
+  ctx.fillStyle = scene.letter.body;
+  ctx.fillText(firstChar, startX, wordY - 3);
+
+  ctx.strokeStyle = scene.letter.accent;
+  ctx.lineWidth = 7;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(startX + 2, wordY + 42);
+  ctx.lineTo(startX + firstW - 2, wordY + 42);
+  ctx.stroke();
+
+  ctx.font = '700 72px "Bricolage Grotesque", sans-serif';
+  ctx.fillStyle = '#1e2623';
+  ctx.fillText(restWord, startX + firstW, wordY);
+
+  ctx.restore();
+}
+
+function drawDynamicEyesOverlay(
+  ctx: CanvasRenderingContext2D,
+  scene: SceneItem,
+  baseW: number,
+  baseH: number,
+  mode: 'olhinhos' | 'piscadinha',
+  localTime: number,
+  lookAtExample: number
+) {
+  const letterDef = LETTERS[scene.letter.letter];
+  const { ex1, ey1, ex2, ey2, er } = letterDef.face;
+  const style = scene.letter.style;
+  const ink = style === 'kawaii' ? '#4a2e2b' : '#1c211f';
+  const sclera = style === 'cordel' ? '#f5ead2' : '#ffffff';
+
+  const mapX = (sx: number) => ((sx - VB[0]) / VB[2] - 0.5) * baseW;
+  const mapY = (sy: number) => ((sy - VB[1]) / VB[3] - 0.5) * baseH;
+  const mapR = (sr: number) => (sr / VB[2]) * baseW;
+
+  const eyes: { x: number; y: number; r: number; isWink: boolean }[] = [
+    { x: mapX(ex1), y: mapY(ey1), r: mapR(er), isWink: false },
+    {
+      x: mapX(ex2),
+      y: mapY(ey2),
+      r: mapR(er),
+      isWink: scene.letter.expression === 'piscando',
+    },
+  ];
+
+  if (mode === 'olhinhos') {
+    const wanderX = Math.sin(localTime * 2.4) * 0.34;
+    const wanderY = Math.cos(localTime * 1.7) * 0.16;
+    const targetLookX = lerp(wanderX, 0.36, lookAtExample);
+    const targetLookY = lerp(wanderY, 0.04, lookAtExample);
+
+    for (const eye of eyes) {
+      if (eye.isWink) continue;
+      const erPx = eye.r;
+      const prPx = erPx * (style === 'kawaii' ? 0.64 : 0.56);
+      const hrPx = erPx * (style === 'kawaii' ? 0.28 : 0.24);
+      const px = eye.x + targetLookX * erPx;
+      const py = eye.y + targetLookY * erPx;
+
+      ctx.save();
+      ctx.fillStyle = sclera;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = (1.6 / VB[2]) * baseW;
+      ctx.beginPath();
+      ctx.arc(eye.x, eye.y, erPx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = ink;
+      ctx.beginPath();
+      ctx.arc(px, py, prPx, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (style === 'rubberhose') {
+        ctx.fillStyle = sclera;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px + prPx * 0.95, py - prPx * 0.48);
+        ctx.lineTo(px + prPx * 0.45, py - prPx * 0.95);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(px - erPx * 0.22, py - erPx * 0.24, hrPx, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  } else {
+    // Periodic cute blink
+    const cycle = (localTime + 0.55) % 1.65;
+    if (cycle >= 0.22) return;
+    const closeAmt = Math.sin((cycle / 0.22) * Math.PI);
+    if (closeAmt <= 0.04) return;
+
+    for (const eye of eyes) {
+      if (eye.isWink) continue;
+      const r = eye.r * 1.06;
+      const lidBottom = eye.y - r + closeAmt * (r * 2);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(eye.x, eye.y, r, 0, Math.PI * 2);
+      ctx.clip();
+
+      ctx.fillStyle = scene.letter.body;
+      ctx.fillRect(eye.x - r - 2, eye.y - r - 2, r * 2 + 4, lidBottom - (eye.y - r) + 3);
+
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = Math.max(2.5, (2.3 / VB[2]) * baseW);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(eye.x - r * 0.9, lidBottom);
+      ctx.quadraticCurveTo(eye.x, lidBottom + r * 0.28 * closeAmt, eye.x + r * 0.9, lidBottom);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+}
+
+function drawBitmapWithSheen(
+  ctx: CanvasRenderingContext2D,
+  bitmap: HTMLCanvasElement,
+  targetW: number,
+  targetH: number,
+  localTime: number
+) {
+  const sheenPhase = ((localTime + 0.35) % 1.6) / 1.6;
+  if (sheenPhase > 0.65) {
+    ctx.drawImage(bitmap, -targetW / 2, -targetH / 2, targetW, targetH);
+    return;
+  }
+
+  const scratch = getScratchCanvas(bitmap.width, bitmap.height);
+  if (!scratch) {
+    ctx.drawImage(bitmap, -targetW / 2, -targetH / 2, targetW, targetH);
+    return;
+  }
+  const sctx = scratch.getContext('2d');
+  if (!sctx) {
+    ctx.drawImage(bitmap, -targetW / 2, -targetH / 2, targetW, targetH);
+    return;
+  }
+
+  sctx.globalCompositeOperation = 'source-over';
+  sctx.clearRect(0, 0, scratch.width, scratch.height);
+  sctx.drawImage(bitmap, 0, 0);
+
+  sctx.save();
+  sctx.globalCompositeOperation = 'source-atop';
+  const sweepT = sheenPhase / 0.65;
+  const cx = lerp(-scratch.width * 0.4, scratch.width * 1.4, sweepT);
+  const bandW = scratch.width * 0.24;
+  const grad = sctx.createLinearGradient(cx - bandW, 0, cx + bandW, scratch.height * 0.45);
+  grad.addColorStop(0, 'rgba(255,255,255,0)');
+  grad.addColorStop(0.5, 'rgba(255,255,255,0.68)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  sctx.fillStyle = grad;
+  sctx.fillRect(0, 0, scratch.width, scratch.height);
+  sctx.restore();
+
+  ctx.drawImage(scratch, -targetW / 2, -targetH / 2, targetW, targetH);
+
+  // Sparkling 4-point star glint
+  const glintAlpha = Math.sin(sweepT * Math.PI);
+  if (glintAlpha > 0.05) {
+    ctx.save();
+    ctx.globalAlpha *= glintAlpha;
+    const gx = lerp(-targetW * 0.28, targetW * 0.28, sweepT);
+    const gy = lerp(-targetH * 0.34, targetH * 0.14, sweepT);
+    ctx.fillStyle = '#ffffff';
+    drawStarShape(ctx, gx, gy, 24, 6, 4, localTime * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawAssemblyPieces(
+  ctx: CanvasRenderingContext2D,
+  bitmap: HTMLCanvasElement,
+  targetW: number,
+  targetH: number,
+  enterT: number
+) {
+  const bw = bitmap.width;
+  const bh = bitmap.height;
+  const halfBW = bw / 2;
+  const halfBH = bh / 2;
+  const halfW = targetW / 2;
+  const halfH = targetH / 2;
+
+  const quads = [
+    { sx: 0, sy: 0, dx: -halfW, dy: -halfH, ox: -180, oy: -135, rot: -0.45, delay: 0 },
+    { sx: halfBW, sy: 0, dx: 0, dy: -halfH, ox: 185, oy: -120, rot: 0.42, delay: 0.12 },
+    { sx: 0, sy: halfBH, dx: -halfW, dy: 0, ox: -165, oy: 135, rot: 0.38, delay: 0.24 },
+    { sx: halfBW, sy: halfBH, dx: 0, dy: 0, ox: 175, oy: 125, rot: -0.36, delay: 0.36 },
+  ];
+
+  for (const q of quads) {
+    const t = clamp01((enterT - q.delay) / (1 - q.delay));
+    const ease = easeOutBack(t);
+    const offsetX = (1 - ease) * q.ox;
+    const offsetY = (1 - ease) * q.oy;
+    const r = (1 - ease) * q.rot;
+    const cx = q.dx + halfW * 0.5;
+    const cy = q.dy + halfH * 0.5;
+
+    ctx.save();
+    ctx.globalAlpha *= clamp01(t * 3.5);
+    ctx.translate(cx + offsetX, cy + offsetY);
+    ctx.rotate(r);
+    ctx.drawImage(
+      bitmap,
+      q.sx,
+      q.sy,
+      halfBW,
+      halfBH,
+      -halfW * 0.5,
+      -halfH * 0.5,
+      halfW,
+      halfH
+    );
+    ctx.restore();
+  }
+}
+
+function drawHandDrawnEntrance(
+  ctx: CanvasRenderingContext2D,
+  scene: SceneItem,
+  bitmap: HTMLCanvasElement,
+  baseW: number,
+  baseH: number,
+  enterT: number,
+  isDarkScene: boolean
+) {
+  const path = getLetterPath2D(scene.letter.letter);
+  if (!path) {
+    ctx.save();
+    ctx.globalAlpha *= enterT;
+    ctx.drawImage(bitmap, -baseW / 2, -baseH / 2, baseW, baseH);
+    ctx.restore();
+    return;
+  }
+
+  const strokeProg = clamp01(enterT / 0.72);
+  const fillAlpha = clamp01((enterT - 0.56) / 0.42);
+  const outlineAlpha = 1 - clamp01((enterT - 0.8) / 0.2);
+
+  if (fillAlpha > 0.01) {
+    ctx.save();
+    ctx.globalAlpha *= fillAlpha;
+    ctx.drawImage(bitmap, -baseW / 2, -baseH / 2, baseW, baseH);
+    ctx.restore();
+  }
+
+  if (outlineAlpha > 0.01) {
+    ctx.save();
+    ctx.globalAlpha *= outlineAlpha;
+    ctx.translate(-baseW / 2, -baseH / 2);
+    ctx.scale(baseW / VB[2], baseH / VB[3]);
+    ctx.translate(-VB[0], -VB[1]);
+
+    const totalDash = 1500;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.setLineDash([strokeProg * totalDash, totalDash]);
+
+    ctx.strokeStyle = isDarkScene ? '#ffffff' : '#1e2623';
+    ctx.lineWidth = 5.5;
+    ctx.stroke(path);
+
+    ctx.strokeStyle = scene.letter.body;
+    ctx.lineWidth = 2.6;
+    ctx.stroke(path);
+    ctx.setLineDash([]);
+
+    // Animated sketching pencil orbiting letter contour
+    if (strokeProg < 0.98) {
+      const ang = strokeProg * Math.PI * 2.2 - Math.PI / 2;
+      const px = 120 + Math.cos(ang) * 58;
+      const py = 100 + Math.sin(ang) * 58;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(-0.55 + Math.sin(enterT * 28) * 0.14);
+      ctx.fillStyle = '#facc15';
+      ctx.strokeStyle = '#1e2623';
+      ctx.lineWidth = 2.2;
+      ctx.fillRect(-5, -36, 10, 28);
+      ctx.strokeRect(-5, -36, 10, 28);
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.moveTo(-5, -8);
+      ctx.lineTo(5, -8);
+      ctx.lineTo(0, 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#f472b6';
+      ctx.fillRect(-5, -43, 10, 7);
+      ctx.strokeRect(-5, -43, 10, 7);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+}
+
+function drawStampStars(
+  ctx: CanvasRenderingContext2D,
+  tx: number,
+  ty: number,
+  enterT: number,
+  scale: number,
+  scene: SceneItem
+) {
+  if (enterT < 0.32 || enterT >= 1) return;
+  const burst = clamp01((enterT - 0.32) / 0.68);
+  const ease = 1 - Math.pow(1 - burst, 3);
+  const alpha = 1 - clamp01((burst - 0.45) / 0.55);
+
+  ctx.save();
+  ctx.translate(tx, ty);
+  ctx.globalAlpha = alpha;
+
+  // Stamp ring shockwave
+  ctx.strokeStyle = scene.letter.accent;
+  ctx.lineWidth = 6 * (1 - burst);
+  ctx.beginPath();
+  ctx.arc(0, 0, (120 + ease * 240) * scale, 0, Math.PI * 2);
+  ctx.stroke();
+
+  const colors = [scene.letter.body, scene.letter.accent, '#ffd166', '#ffffff'];
+  for (let i = 0; i < 10; i++) {
+    const angle = (i * Math.PI * 2) / 10 + 0.2;
+    const dist = (130 + ease * 220) * scale;
+    const sx = Math.cos(angle) * dist;
+    const sy = Math.sin(angle) * dist;
+    const r = (24 - burst * 8) * scale;
+    ctx.fillStyle = colors[i % colors.length];
+    drawStarShape(ctx, sx, sy, r, r * 0.46, 5, burst * 2.5 + i);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawExitBalloons(
+  ctx: CanvasRenderingContext2D,
+  tx: number,
+  ty: number,
+  scale: number,
+  exitProg: number,
+  scene: SceneItem
+) {
+  const inflate = easeOutBack(clamp01(exitProg / 0.25));
+  if (inflate <= 0.02) return;
+  const balloons = [
+    { dx: -95, dy: -265, color: '#ff5e7e' },
+    { dx: 0, dy: -310, color: scene.letter.accent },
+    { dx: 95, dy: -260, color: '#38bdf8' },
+  ];
+
+  ctx.save();
+  ctx.translate(tx, ty);
+  ctx.scale(scale, scale);
+
+  for (let i = 0; i < balloons.length; i++) {
+    const b = balloons[i];
+    const sway = Math.sin(exitProg * 10 + i * 1.4) * 14;
+    const bx = b.dx + sway;
+    const by = b.dy;
+
+    ctx.strokeStyle = 'rgba(30, 38, 35, 0.55)';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -110);
+    ctx.quadraticCurveTo(bx * 0.5, (by - 110) * 0.5, bx, by + 56 * inflate);
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.scale(inflate, inflate);
+    ctx.fillStyle = b.color;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 48, 58, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.beginPath();
+    ctx.ellipse(-14, -18, 10, 18, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawExitStarsDissolve(
+  ctx: CanvasRenderingContext2D,
+  tx: number,
+  ty: number,
+  scale: number,
+  exitProg: number,
+  scene: SceneItem
+) {
+  const colors = ['#ffd166', scene.letter.body, scene.letter.accent, '#ffffff'];
+  const alpha = 1 - clamp01((exitProg - 0.6) / 0.4);
+  ctx.save();
+  ctx.translate(tx, ty);
+  ctx.globalAlpha = alpha;
+  for (let i = 0; i < 16; i++) {
+    const ang = (i * Math.PI * 2) / 16 + exitProg * 1.4;
+    const dist = (40 + easeInOutCubic(exitProg) * 340) * scale;
+    const x = Math.cos(ang) * dist;
+    const y = Math.sin(ang) * dist - exitProg * 60;
+    const r = (28 * (1 - exitProg * 0.5) + (i % 3) * 6) * scale;
+    ctx.fillStyle = colors[i % colors.length];
+    drawStarShape(ctx, x, y, r, r * 0.45, 5, exitProg * 5 + i);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawIceCreamPuddle(
+  ctx: CanvasRenderingContext2D,
+  tx: number,
+  ty: number,
+  scale: number,
+  exitProg: number,
+  scene: SceneItem
+) {
+  const puddleGrow = easeInOutCubic(clamp01(exitProg / 0.7));
+  const fadeOut = 1 - clamp01((exitProg - 0.78) / 0.22);
+  ctx.save();
+  ctx.globalAlpha = 0.85 * fadeOut;
+  ctx.fillStyle = scene.letter.body;
+  ctx.beginPath();
+  ctx.ellipse(tx, ty + 200 * scale, 220 * scale * puddleGrow, 36 * scale * puddleGrow, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = scene.letter.accent;
+  ctx.beginPath();
+  ctx.ellipse(tx + 40 * scale, ty + 206 * scale, 95 * scale * puddleGrow, 16 * scale * puddleGrow, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawMagicDoor(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  scale: number,
+  exitProg: number,
+  scene: SceneItem
+) {
+  const doorPop = easeOutBack(clamp01(exitProg / 0.24));
+  const doorClose = 1 - easeInOutCubic(clamp01((exitProg - 0.78) / 0.22));
+  const doorScale = Math.max(0, doorPop * doorClose) * scale;
+  if (doorScale <= 0.02) return;
+
+  const openAmt =
+    exitProg < 0.25
+      ? easeInOutCubic(exitProg / 0.25)
+      : exitProg < 0.72
+      ? 1
+      : 1 - easeInOutCubic((exitProg - 0.72) / 0.28);
+
+  const w = 230;
+  const h = 340;
+
+  ctx.save();
+  ctx.translate(cx, cy + 20 * scale);
+  ctx.scale(doorScale, doorScale);
+
+  // Outer glowing doorframe
+  ctx.fillStyle = '#7c4d2b';
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.roundRect(-w / 2 - 14, -h / 2 - 14, w + 28, h + 28, [120, 120, 18, 18]);
+  ctx.fill();
+  ctx.stroke();
+
+  // Warm golden portal inside
+  const portalGrad = ctx.createRadialGradient(0, 0, 12, 0, 0, 180);
+  portalGrad.addColorStop(0, '#fffbeb');
+  portalGrad.addColorStop(0.55, '#fde047');
+  portalGrad.addColorStop(1, mixColor(scene.letter.accent, '#f59e0b', 0.5));
+  ctx.fillStyle = portalGrad;
+  ctx.beginPath();
+  ctx.roundRect(-w / 2, -h / 2, w, h, [110, 110, 12, 12]);
+  ctx.fill();
+
+  // Swinging door leaf
+  const leafW = Math.max(18, w * (1 - openAmt * 0.82));
+  ctx.fillStyle = '#9a6338';
+  ctx.strokeStyle = '#5c381c';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.roundRect(-w / 2, -h / 2, leafW, h, [110 * (1 - openAmt * 0.6), 14, 12, 12]);
+  ctx.fill();
+  ctx.stroke();
+
+  // Golden doorknob
+  ctx.fillStyle = '#fde047';
+  ctx.beginPath();
+  ctx.arc(-w / 2 + leafW - 18, 10, 9, 0, Math.PI * 2);
+  ctx.fill();
+
   ctx.restore();
 }
 
@@ -702,49 +1379,173 @@ export function renderFrameToCanvas(
   // 1. Animated Backdrop
   drawBackdrop(ctx, scene, elapsedSec);
 
-  // 2. Letter entrance/exit/idle transform
-  const enterT = clamp01(localTime / 0.5);
-  const exitT = clamp01((dur - localTime) / 0.4);
-  const trans: TransitionStyle = settings.transitionStyle;
+  // 2. Phase timings
+  const enterDur = Math.min(0.72, dur * 0.28);
+  const exitDur = Math.min(0.68, dur * 0.25);
+  const exitStart = dur - exitDur;
+
+  const enterT = clamp01(localTime / enterDur);
+  const exitProg = localTime > exitStart ? clamp01((localTime - exitStart) / exitDur) : 0;
+
+  // Resolve effective animation IDs (allow global override or per-scene)
+  const entranceId: EntranceAnimId =
+    settings.entranceMode === 'auto' ? scene.entrance : settings.entranceMode;
+  const idleId: IdleAnimId =
+    settings.idleMode === 'auto' ? scene.animation : settings.idleMode;
+  const exitId: ExitAnimId =
+    settings.exitMode === 'auto' ? scene.exit : settings.exitMode;
 
   let tx = VIDEO_WIDTH * 0.5;
   let ty = VIDEO_HEIGHT * 0.48 + scene.yOffset;
-  let scale = 1 * scene.scaleFactor;
+  let sx = scene.scaleFactor;
+  let sy = scene.scaleFactor;
   let rot = 0;
+  let skewX = 0;
   let alpha = 1;
 
-  if (trans === 'pulo') {
-    const popIn = easeOutBack(enterT);
-    const popOut = easeInOutCubic(exitT);
-    scale *= popIn * (0.25 + 0.75 * popOut);
-    alpha = Math.min(clamp01(enterT * 2.5), exitT);
-    ty += (1 - popIn) * 140;
-  } else if (trans === 'deslize') {
-    const inEase = easeInOutCubic(enterT);
-    const outEase = easeInOutCubic(exitT);
-    tx += (inEase - 1) * 760 + (1 - outEase) * 760;
-    ty -= Math.sin(enterT * Math.PI) * 70 + Math.sin((1 - exitT) * Math.PI) * 55;
-    alpha = Math.min(clamp01(enterT * 2), clamp01(exitT * 2));
-  } else {
-    const inEase = easeInOutCubic(enterT);
-    const outEase = easeInOutCubic(exitT);
-    scale *= 0.82 + 0.18 * inEase * outEase;
-    alpha = Math.min(inEase, outEase);
+  // Educational Focus Choreography ("acende quando é nomeada, encolhe pro canto quando o exemplo aparece")
+  let namedGlow = 0;
+  let exampleAlpha = 0;
+  let examplePop = 0;
+  let focusMoveT = 0;
+
+  if (settings.focusChoreography && dur >= 2.2) {
+    const namedStart = enterDur * 0.55;
+    const splitT = dur * 0.44;
+    if (settings.showWordCards) {
+      namedGlow =
+        smoothstep(namedStart, namedStart + 0.22, localTime) *
+        (1 - smoothstep(splitT - 0.14, splitT + 0.14, localTime));
+
+      focusMoveT = easeInOutCubic(
+        clamp01((localTime - splitT) / Math.min(0.42, Math.max(0.24, (exitStart - splitT) * 0.35)))
+      );
+
+      const exIn = easeOutBack(clamp01((localTime - (splitT + 0.06)) / 0.38));
+      const exOut = 1 - easeInOutCubic(clamp01((localTime - (exitStart - 0.12)) / 0.28));
+      exampleAlpha = clamp01(exIn) * clamp01(exOut);
+      examplePop = clamp01(exIn);
+
+      tx = lerp(tx, 435, focusMoveT);
+      ty = lerp(ty, 445, focusMoveT);
+      const focusScale = lerp(1 + namedGlow * 0.08, 0.56, focusMoveT);
+      sx *= focusScale;
+      sy *= focusScale;
+    } else {
+      namedGlow =
+        smoothstep(namedStart, namedStart + 0.22, localTime) *
+        (1 - smoothstep(exitStart - 0.18, exitStart, localTime));
+      const focusScale = 1 + namedGlow * 0.065;
+      sx *= focusScale;
+      sy *= focusScale;
+    }
   }
 
-  // Cheerful dancing bounce
-  if (scene.animation === 'alegre') {
-    const hop = Math.abs(Math.sin(localTime * 4.2));
-    ty -= hop * 24;
-    rot = Math.sin(localTime * 2.6) * 0.05;
-    scale *= 1 + Math.sin(localTime * 4.2) * 0.03;
-  } else if (scene.animation === 'passeio') {
-    tx += Math.sin(localTime * 1.6) * 48;
-    ty -= Math.abs(Math.sin(localTime * 3.4)) * 16;
-    rot = Math.cos(localTime * 1.6) * 0.055;
+  // Entrance transforms
+  if (enterT < 1) {
+    if (entranceId === 'pulo_squash') {
+      if (enterT < 0.48) {
+        const p = enterT / 0.48;
+        ty += (1 - Math.sin(p * (Math.PI / 2))) * 220;
+        sx *= lerp(0.76, 0.94, p);
+        sy *= lerp(1.28, 1.06, p);
+      } else {
+        const p = (enterT - 0.48) / 0.52;
+        const wave = Math.sin(p * Math.PI * 2.5) * Math.pow(1 - p, 1.4);
+        ty -= Math.max(0, Math.sin(p * Math.PI)) * 28;
+        sx *= 1 + wave * 0.34;
+        sy *= 1 - wave * 0.3;
+      }
+      alpha *= clamp01(enterT * 4.5);
+    } else if (entranceId === 'balao_infla') {
+      const inf = easeOutBack(clamp01(enterT / 0.85));
+      const wob = Math.sin(enterT * Math.PI * 5) * (1 - enterT) * 0.15;
+      sx *= (0.14 + 0.86 * inf) * (1 + wob);
+      sy *= (0.14 + 0.86 * inf) * (1 - wob);
+      alpha *= clamp01(enterT * 3.5);
+    } else if (entranceId === 'carimbo') {
+      if (enterT < 0.38) {
+        const p = easeInOutCubic(enterT / 0.38);
+        const s = lerp(1.85, 0.92, p);
+        sx *= s;
+        sy *= s;
+        ty -= (1 - p) * 110;
+        alpha *= clamp01(p * 2.2);
+      } else {
+        const p = (enterT - 0.38) / 0.62;
+        const rebound = easeOutBack(p);
+        sx *= lerp(0.92, 1, rebound);
+        sy *= lerp(0.92, 1, rebound);
+      }
+    } else if (entranceId === 'origami') {
+      if (enterT < 0.48) {
+        const p = easeOutBack(enterT / 0.48);
+        sy *= 0.08 + 0.92 * p;
+        sx *= 0.42;
+      } else {
+        const p = easeOutBack((enterT - 0.48) / 0.52);
+        sx *= 0.42 + 0.58 * p;
+      }
+      alpha *= clamp01(enterT * 4);
+    }
+  }
+
+  // Continuous Idle Animations
+  if (idleId === 'respiracao') {
+    const breath = Math.sin(localTime * 2.5);
+    sx *= 1 + breath * 0.028;
+    sy *= 1 - breath * 0.024;
+    ty += breath * 5;
+  } else if (idleId === 'rede') {
+    const swing = Math.sin(localTime * 2.2);
+    rot += swing * 0.085;
+    tx += swing * 24 * lerp(1, 0.5, focusMoveT);
+    ty += Math.abs(Math.cos(localTime * 2.2)) * 10 - 5;
+  } else if (idleId === 'flutuacao') {
+    ty += Math.sin(localTime * 2.0) * 22;
+    tx += Math.cos(localTime * 1.2) * 14 * lerp(1, 0.5, focusMoveT);
+    rot += Math.sin(localTime * 1.5) * 0.04;
+  } else if (idleId === 'gelatina') {
+    const jelly = Math.sin(localTime * 5.2);
+    sx *= 1 + jelly * 0.068;
+    sy *= 1 - jelly * 0.065;
+    skewX = Math.cos(localTime * 5.2) * 0.055;
+    ty -= Math.abs(Math.sin(localTime * 2.6)) * 12;
   } else {
-    ty += Math.sin(localTime * 2.4) * 12;
-    rot = Math.sin(localTime * 1.9) * 0.035;
+    // olhinhos, piscadinha, brilho have a gentle lively bob
+    ty += Math.sin(localTime * 2.3) * 8;
+    rot += Math.sin(localTime * 1.7) * 0.025;
+  }
+
+  // Exit transforms
+  const doorCenterX = tx + 115 * sx;
+  const doorCenterY = ty;
+  if (exitProg > 0) {
+    if (exitId === 'baloes') {
+      ty -= Math.pow(exitProg, 1.55) * 980;
+      tx += Math.sin(exitProg * 6) * 32;
+      rot += Math.sin(exitProg * 8) * 0.09;
+    } else if (exitId === 'estrelas') {
+      const shrink = 1 - easeInOutCubic(exitProg) * 0.72;
+      sx *= shrink;
+      sy *= shrink;
+      rot += exitProg * 0.55;
+      alpha *= 1 - clamp01((exitProg - 0.12) / 0.75);
+    } else if (exitId === 'sorvete') {
+      const melt = easeInOutCubic(exitProg);
+      sy *= 1 - melt * 0.78;
+      sx *= 1 + melt * 0.45;
+      ty += melt * 145;
+      alpha *= 1 - clamp01((exitProg - 0.78) / 0.22);
+    } else if (exitId === 'portinha') {
+      const walk = easeInOutCubic(clamp01((exitProg - 0.2) / 0.55));
+      tx = lerp(tx, doorCenterX, walk);
+      ty = lerp(ty, doorCenterY + 18, walk);
+      const shrink = lerp(1, 0.1, walk);
+      sx *= shrink;
+      sy *= shrink;
+      alpha *= 1 - clamp01((exitProg - 0.55) / 0.25);
+    }
   }
 
   const isDarkScene =
@@ -752,37 +1553,118 @@ export function renderFrameToCanvas(
     scene.backdrop === 'aurora' ||
     scene.backdrop === 'synthwave';
 
-  // Ground shadow or neon reflection under letter
-  if (scene.backdrop !== 'nuvens') {
+  // Draw Named Spotlight Glow behind letter
+  if (namedGlow > 0.01) {
+    drawNamedSpotlight(ctx, tx, ty, namedGlow, localTime, scene.letter.accent);
+  }
+
+  // Draw Illustrated Example Showcase when letter shrinks to corner
+  if (exampleAlpha > 0.01) {
+    drawExampleShowcase(ctx, scene, exampleAlpha, examplePop, localTime);
+  }
+
+  // Magic Door exit portal (drawn behind entering letter)
+  if (exitProg > 0 && exitId === 'portinha') {
+    drawMagicDoor(ctx, doorCenterX, doorCenterY, scene.scaleFactor * lerp(1, 0.72, focusMoveT), exitProg, scene);
+  }
+
+  // Ground shadow
+  if (scene.backdrop !== 'nuvens' && exitId !== 'sorvete') {
     ctx.save();
     ctx.globalAlpha = (isDarkScene ? 0.24 : 0.16) * alpha;
     ctx.fillStyle = isDarkScene ? scene.letter.accent : '#1b2b1d';
+    const shadowY = lerp(VIDEO_HEIGHT * 0.78, 650, focusMoveT);
     ctx.beginPath();
-    ctx.ellipse(tx, VIDEO_HEIGHT * 0.78, 210 * scale, 24 * scale, 0, 0, Math.PI * 2);
+    ctx.ellipse(tx, shadowY, 200 * sx, 22 * sy, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
 
-  // Draw cached letter bitmap
+  // Melting ice cream puddle under letter
+  if (exitProg > 0 && exitId === 'sorvete') {
+    drawIceCreamPuddle(ctx, tx, ty, scene.scaleFactor * lerp(1, 0.56, focusMoveT), exitProg, scene);
+  }
+
+  // Draw cached letter bitmap with all active effects
   const bitmap =
     bitmapMap.get(scene.id) ?? getCachedLetterCanvas(scene.letter, 760, false);
   if (bitmap) {
-    const targetW = 680 * scale;
-    const targetH = (bitmap.height / bitmap.width) * targetW;
+    const baseW = 680;
+    const baseH = (bitmap.height / bitmap.width) * baseW;
+
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(tx, ty);
     ctx.rotate(rot);
-    ctx.drawImage(bitmap, -targetW / 2, -targetH / 2, targetW, targetH);
+    ctx.transform(sx, 0, skewX * sy, sy, 0, 0);
+
+    if (enterT < 1 && entranceId === 'desenho') {
+      drawHandDrawnEntrance(ctx, scene, bitmap, baseW, baseH, enterT, isDarkScene);
+    } else if (enterT < 1 && entranceId === 'montagem') {
+      drawAssemblyPieces(ctx, bitmap, baseW, baseH, enterT);
+    } else if (idleId === 'brilho') {
+      drawBitmapWithSheen(ctx, bitmap, baseW, baseH, localTime);
+    } else {
+      ctx.drawImage(bitmap, -baseW / 2, -baseH / 2, baseW, baseH);
+    }
+
+    // Origami fold line highlight while unfolding
+    if (enterT < 0.95 && entranceId === 'origami') {
+      ctx.save();
+      ctx.globalAlpha *= (1 - enterT) * 0.55;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([12, 8]);
+      ctx.beginPath();
+      ctx.moveTo(-baseW * 0.42, 0);
+      ctx.lineTo(baseW * 0.42, 0);
+      ctx.moveTo(0, -baseH * 0.42);
+      ctx.lineTo(0, baseH * 0.42);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Dynamic eye animations (tracking / blinking)
+    if (
+      (idleId === 'olhinhos' || idleId === 'piscadinha') &&
+      enterT > 0.72 &&
+      exitProg < 0.75
+    ) {
+      drawDynamicEyesOverlay(
+        ctx,
+        scene,
+        baseW,
+        baseH,
+        idleId,
+        localTime,
+        exampleAlpha
+      );
+    }
+
     ctx.restore();
   }
 
+  // Carimbo burst stars
+  if (enterT < 1 && entranceId === 'carimbo') {
+    drawStampStars(ctx, tx, ty, enterT, sx, scene);
+  }
+
+  // Exit balloons lifting letter
+  if (exitProg > 0 && exitId === 'baloes') {
+    drawExitBalloons(ctx, tx, ty, sx, exitProg, scene);
+  }
+
+  // Exit stars burst dissolve
+  if (exitProg > 0 && exitId === 'estrelas') {
+    drawExitStarsDissolve(ctx, tx, ty, scene.scaleFactor * lerp(1, 0.65, focusMoveT), exitProg, scene);
+  }
+
   // Musical notes floating while singing/dancing
-  if (localTime > 0.3 && localTime < dur - 0.3) {
+  if (localTime > enterDur * 0.7 && localTime < exitStart) {
     drawMusicNotes(
       ctx,
       tx,
-      ty - 100,
+      ty - 90 * sy,
       localTime,
       isDarkScene
         ? mixColor(scene.letter.accent, '#ffffff', 0.45)
@@ -791,7 +1673,7 @@ export function renderFrameToCanvas(
   }
 
   // 3. Kids Channel Educational Label
-  if (settings.showLabels) {
+  if (settings.showWordCards && settings.showLabels) {
     const letterDef = LETTERS[scene.letter.letter];
     const styleName = STYLES.find((s) => s.id === scene.letter.style)?.n ?? scene.letter.style;
     const labelAlpha = Math.min(clamp01(localTime / 0.3), clamp01((dur - localTime) / 0.3));
@@ -812,7 +1694,6 @@ export function renderFrameToCanvas(
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    // Letter badge square
     ctx.fillStyle = scene.letter.body;
     ctx.beginPath();
     ctx.roundRect(cardX + 24, cardY + 26, 104, 104, 22);

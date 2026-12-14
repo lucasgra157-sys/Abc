@@ -361,6 +361,58 @@ export const STYLES: { id: LetterStyleId; n: string }[] = [
   { id: 'cartoon', n: 'Cartoon' },
   { id: 'synthwave', n: 'Synthwave' },
   { id: 'artepop', n: 'Arte Pop' },
+  { id: 'massinha', n: 'Massinha' },
+  { id: 'giz_cera', n: 'Giz de cera' },
+  { id: 'lapis_cor', n: 'Lápis de cor' },
+  { id: 'guache', n: 'Guache' },
+  { id: 'trico', n: 'Tricô' },
+  { id: 'bordado', n: 'Bordado' },
+  { id: 'madeira', n: 'Madeira entalhada' },
+  { id: 'ceramica', n: 'Cerâmica' },
+  { id: 'vitral', n: 'Vitral' },
+  { id: 'mosaico', n: 'Mosaico' },
+  { id: 'azulejo', n: 'Azulejo português' },
+  { id: 'marmore', n: 'Mármore' },
+  { id: 'cristal', n: 'Cristal' },
+  { id: 'dourado', n: 'Dourado' },
+  { id: 'cromado', n: 'Cromado' },
+  { id: 'balao', n: 'Balão inflável' },
+  { id: 'pelucia', n: 'Pelúcia' },
+  { id: 'jeans', n: 'Jeans' },
+  { id: 'glitter', n: 'Glitter' },
+  { id: 'holografico', n: 'Holográfico' },
+  { id: 'adesivo', n: 'Adesivo de álbum' },
+  { id: 'voxel', n: 'Voxel / Blocos' },
+  { id: 'rubberhose', n: 'Rubber hose' },
+  { id: 'kawaii', n: 'Kawaii' },
+  { id: 'quadrinhos', n: 'Quadrinhos' },
+  { id: 'cordel', n: 'Cordel / Xilogravura' },
+  { id: 'grafite', n: 'Grafite' },
+  { id: 'colagem', n: 'Colagem de revista' },
+  { id: 'blueprint', n: 'Blueprint' },
+  { id: 'circuito', n: 'Circuito / Robô' },
+  { id: 'tiedye', n: 'Tie-dye' },
+  { id: 'poa_xadrez', n: 'Poá / Listras / Xadrez' },
+  { id: 'massinha_digitais', n: 'Massinha com digitais' },
+  { id: 'gelo', n: 'Gelo' },
+  { id: 'mel', n: 'Mel escorrendo' },
+  { id: 'aquario', n: 'Aquário com peixinhos' },
+  { id: 'jardim_brotando', n: 'Jardim brotando' },
+  { id: 'ima', n: 'Imã de geladeira' },
+  { id: 'biscoito', n: 'Biscoito' },
+  { id: 'slime', n: 'Slime' },
+  { id: 'arcoiris', n: 'Arco-íris em camadas' },
+  { id: 'lousa', n: 'Lousa com giz' },
+  { id: 'chocolate', n: 'Chocolate' },
+  { id: 'algodao_doce', n: 'Algodão doce' },
+  { id: 'nuvem_fofa', n: 'Nuvem fofa' },
+  { id: 'galaxia', n: 'Galáxia' },
+  { id: 'confete', n: 'Confete' },
+  { id: 'melancia', n: 'Melancia' },
+  { id: 'queijo', n: 'Queijo suíço' },
+  { id: 'washitape', n: 'Washi tape' },
+  { id: 'pelicula_bolhas', n: 'Bolhas de sabão' },
+  { id: 'folha_outono', n: 'Folhagem' },
 ];
 
 export const ORNS: { id: OrnamentId; n: string }[] = [
@@ -432,25 +484,64 @@ function buildFaceSVG(
   sample: boolean
 ): string {
   const { ex1, ey1, ex2, ey2, er, mx, my, mw } = m.face;
-  const ink = '#1c211f';
-  const sclera = '#ffffff';
+  const ink = style === 'kawaii' ? '#4a2e2b' : '#1c211f';
+  const sclera = style === 'cordel' ? '#f5ead2' : '#ffffff';
   const strokeW = style === 'linha' ? 1.8 : 1.6;
-  const eyeFilter = style === 'feltro' || style === 'papel' ? ` stroke="${ink}" stroke-width="${strokeW}"` : ` stroke="${ink}" stroke-width="${strokeW}"`;
+  const eyeFilter = ` stroke="${ink}" stroke-width="${strokeW}"`;
+  const needsLineHalo =
+    style === 'neon' ||
+    style === 'jeans' ||
+    style === 'madeira' ||
+    style === 'vitral' ||
+    style === 'cromado' ||
+    style === 'mosaico' ||
+    style === 'glitter' ||
+    style === 'blueprint' ||
+    style === 'circuito' ||
+    style === 'cordel' ||
+    style === 'grafite' ||
+    style === 'lousa' ||
+    style === 'chocolate' ||
+    style === 'galaxia' ||
+    style === 'aquario' ||
+    style === 'melancia';
 
   const drawOpenEye = (cx: number, cy: number, lookY = 0) => {
-    const pr = er * 0.56;
-    const hr = er * 0.24;
+    const pr = er * (style === 'kawaii' ? 0.64 : 0.56);
+    const hr = er * (style === 'kawaii' ? 0.28 : 0.24);
+    if (style === 'rubberhose') {
+      // Classic 1930s pie-cut rubber-hose cartoon eye
+      const px = cx + 0.6;
+      const py = cy + lookY;
+      return (
+        `<circle cx="${cx}" cy="${cy}" r="${er}" fill="${sclera}"${eyeFilter}/>` +
+        `<circle cx="${px}" cy="${py}" r="${pr}" fill="${ink}"/>` +
+        (sample
+          ? ''
+          : `<path d="M${px},${py} L${(px + pr * 0.95).toFixed(1)},${(py - pr * 0.48).toFixed(1)} L${(px + pr * 0.45).toFixed(1)},${(py - pr * 0.95).toFixed(1)} Z" fill="${sclera}"/>`)
+      );
+    }
     return (
       `<circle cx="${cx}" cy="${cy}" r="${er}" fill="${sclera}"${eyeFilter}/>` +
       `<circle cx="${cx + 0.6}" cy="${cy + lookY}" r="${pr}" fill="${ink}"/>` +
       (sample
         ? ''
-        : `<circle cx="${cx - er * 0.25}" cy="${cy - er * 0.28 + lookY}" r="${hr}" fill="#ffffff"/>`)
+        : `<circle cx="${cx - er * 0.25}" cy="${cy - er * 0.28 + lookY}" r="${hr}" fill="#ffffff"/>` +
+          (style === 'kawaii'
+            ? `<circle cx="${cx + er * 0.28}" cy="${cy + er * 0.26 + lookY}" r="${(hr * 0.55).toFixed(1)}" fill="#ffffff"/>`
+            : ''))
     );
   };
 
-  const drawWinkEye = (cx: number, cy: number) =>
-    `<path d="M${cx - er * 0.85},${cy + 1.5} Q${cx},${cy - er * 0.95} ${cx + er * 0.85},${cy + 1.5}" fill="none" stroke="${ink}" stroke-width="2.8" stroke-linecap="round"/>`;
+  const drawWinkEye = (cx: number, cy: number) => {
+    const d = `M${cx - er * 0.85},${cy + 1.5} Q${cx},${cy - er * 0.95} ${cx + er * 0.85},${cy + 1.5}`;
+    return (
+      (needsLineHalo
+        ? `<path d="${d}" fill="none" stroke="#ffffff" stroke-opacity="0.78" stroke-width="4.6" stroke-linecap="round"/>`
+        : '') +
+      `<path d="${d}" fill="none" stroke="${ink}" stroke-width="2.8" stroke-linecap="round"/>`
+    );
+  };
 
   let eyesSvg = '';
   if (c.expression === 'piscando') {
@@ -464,28 +555,31 @@ function buildFaceSVG(
   // Soft rosy cheeks
   const cheekR = er * 0.52;
   const cheeks =
-    `<ellipse cx="${(ex1 - er * 0.65).toFixed(1)}" cy="${(ey1 + er * 1.15).toFixed(1)}" rx="${(cheekR * 1.25).toFixed(1)}" ry="${(cheekR * 0.78).toFixed(1)}" fill="${c.cheek}" opacity="${sample ? '0.85' : '0.72'}"/>` +
-    `<ellipse cx="${(ex2 + er * 0.65).toFixed(1)}" cy="${(ey2 + er * 1.15).toFixed(1)}" rx="${(cheekR * 1.25).toFixed(1)}" ry="${(cheekR * 0.78).toFixed(1)}" fill="${c.cheek}" opacity="${sample ? '0.85' : '0.72'}"/>`;
+    `<ellipse cx="${(ex1 - er * 0.65).toFixed(1)}" cy="${(ey1 + er * 1.15).toFixed(1)}" rx="${(cheekR * 1.25).toFixed(1)}" ry="${(cheekR * 0.78).toFixed(1)}" fill="${c.cheek}" opacity="${sample ? '0.85' : '0.76'}"/>` +
+    `<ellipse cx="${(ex2 + er * 0.65).toFixed(1)}" cy="${(ey2 + er * 1.15).toFixed(1)}" rx="${(cheekR * 1.25).toFixed(1)}" ry="${(cheekR * 0.78).toFixed(1)}" fill="${c.cheek}" opacity="${sample ? '0.85' : '0.76'}"/>`;
 
   // Cute mouth
   let mouthSvg = '';
   const half = mw * 0.5;
+  const mouthOutline = needsLineHalo ? '#ffffff' : ink;
   if (c.expression === 'cantando') {
-    // Cheerful open O / singing oval mouth with tongue
     const rx = half * 0.58;
     const ry = half * 0.68;
     mouthSvg =
-      `<ellipse cx="${mx}" cy="${my + 1}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${c.mouth}" stroke="${ink}" stroke-width="1.6"/>` +
+      `<ellipse cx="${mx}" cy="${my + 1}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${c.mouth}" stroke="${mouthOutline}" stroke-width="${needsLineHalo ? '2.0' : '1.6'}"/>` +
       `<ellipse cx="${mx}" cy="${(my + ry * 0.52).toFixed(1)}" rx="${(rx * 0.62).toFixed(1)}" ry="${(ry * 0.36).toFixed(1)}" fill="#ff6b8b"/>`;
   } else if (c.expression === 'sorriso') {
-    // Sweet closed smile arc
-    mouthSvg = `<path d="M${mx - half * 0.85},${my - 2} Q${mx},${my + half * 0.8} ${mx + half * 0.85},${my - 2}" fill="none" stroke="${ink}" stroke-width="2.6" stroke-linecap="round"/>`;
+    const d = `M${mx - half * 0.85},${my - 2} Q${mx},${my + half * 0.8} ${mx + half * 0.85},${my - 2}`;
+    mouthSvg =
+      (needsLineHalo
+        ? `<path d="${d}" fill="none" stroke="#ffffff" stroke-opacity="0.78" stroke-width="4.4" stroke-linecap="round"/>`
+        : '') +
+      `<path d="${d}" fill="none" stroke="${ink}" stroke-width="2.6" stroke-linecap="round"/>`;
   } else {
-    // 'feliz' or 'piscando': wide joyful open D-smile with cute pink tongue
     const topY = my - 4;
     const botY = my + half * 0.95;
     mouthSvg =
-      `<path d="M${mx - half},${topY} Q${mx},${topY + 2} ${mx + half},${topY} Q${mx + half * 0.88},${botY} ${mx},${botY} Q${mx - half * 0.88},${botY} ${mx - half},${topY} Z" fill="${c.mouth}" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"/>` +
+      `<path d="M${mx - half},${topY} Q${mx},${topY + 2} ${mx + half},${topY} Q${mx + half * 0.88},${botY} ${mx},${botY} Q${mx - half * 0.88},${botY} ${mx - half},${topY} Z" fill="${c.mouth}" stroke="${mouthOutline}" stroke-width="${needsLineHalo ? '2.0' : '1.5'}" stroke-linejoin="round"/>` +
       `<ellipse cx="${mx}" cy="${(my + half * 0.54).toFixed(1)}" rx="${(half * 0.52).toFixed(1)}" ry="${(half * 0.28).toFixed(1)}" fill="#ff6b8b"/>`;
   }
 
@@ -663,6 +757,687 @@ export function buildLetterSVG(
     if (bg) {
       defs += `<pattern id="${id}-bgdots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="2" fill="#f59e0b" opacity="0.32"/></pattern>`;
       back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#fff29c"/><rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="url(#${id}-bgdots)"/>`;
+    }
+  } else if (style === 'massinha') {
+    const clayHi = mixColor(c.accent, '#ffffff', 0.45);
+    const clayDeep = mixColor(c.shadow, '#1c1410', 0.28);
+    defs += texF(id + '-clay', { f: 0.28, ss: 1.55, disp: 1.6, dx: 2.2, dy: 3.8, sd: 2.0, op: 0.28, seed: 11 });
+    art += `<g filter="url(#${id}-clay)">`;
+    art += `<path d="${m.path}"${fillRule} fill="${c.body}"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.path}"${fillRule} fill="none" stroke="${clayDeep}" stroke-width="12" opacity="0.42" transform="translate(-3,-4)"/></g>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.path}"${fillRule} fill="none" stroke="${clayHi}" stroke-width="11" opacity="0.58" transform="translate(4,5)"/></g>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.accentBand}" fill="${c.accent}" fill-opacity="0.32"/></g>`;
+    art += `</g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${mixColor(c.shadow, '#000000', 0.25)}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    art += orn(clayHi, true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#f4efe6"/>`;
+    }
+  } else if (style === 'giz_cera') {
+    const waxLight = mixColor(c.body, '#ffffff', 0.22);
+    defs += `<filter id="${id}-wax" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="3" seed="6" result="wn"/><feDisplacementMap in="SourceGraphic" in2="wn" scale="3.6" result="wd"/><feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="14" result="wg"/><feColorMatrix in="wg" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.35 1.38" result="wmask"/><feComposite in="wd" in2="wmask" operator="in"/></filter>`;
+    defs += `<pattern id="${id}-waxstr" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)"><line x1="0" y1="3" x2="12" y2="3" stroke="${c.shadow}" stroke-width="2.1" opacity="0.42"/><line x1="0" y1="9" x2="12" y2="9" stroke="${waxLight}" stroke-width="1.6" opacity="0.55"/></pattern>`;
+    art += `<g filter="url(#${id}-wax)">`;
+    art += `<path d="${m.path}"${fillRule} fill="${c.body}"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-waxstr)" clip-path="url(#${id}-c)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.accentBand}" fill="${c.accent}" fill-opacity="0.34"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${mixColor(c.shadow, '#111111', 0.35)}" stroke-width="3.2" stroke-linejoin="round"/>`;
+    art += `</g>`;
+    art += orn(mixColor(c.accent, '#ffffff', 0.35), false);
+    if (bg) {
+      defs += grainF(id + '-g', '0.85', 0.45);
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#faf6ea" filter="url(#${id}-g)"/>`;
+    }
+  } else if (style === 'lapis_cor') {
+    const pencilBase = mixColor(c.body, '#ffffff', 0.56);
+    defs += `<filter id="${id}-pen" x="-6%" y="-6%" width="112%" height="112%"><feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="2" seed="9" result="pn"/><feDisplacementMap in="SourceGraphic" in2="pn" scale="1.9"/></filter>`;
+    defs += `<pattern id="${id}-hatchA" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(42)"><line x1="0" y1="0" x2="0" y2="6" stroke="${c.body}" stroke-width="1.35" opacity="0.62"/></pattern>`;
+    defs += `<pattern id="${id}-hatchB" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="8" stroke="${c.shadow}" stroke-width="1.05" opacity="0.45"/></pattern>`;
+    art += `<g filter="url(#${id}-pen)">`;
+    art += `<path d="${m.path}"${fillRule} fill="${pencilBase}"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-hatchA)" clip-path="url(#${id}-c)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.accentBand}" fill="url(#${id}-hatchB)"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${mixColor(c.shadow, '#1c211f', 0.32)}" stroke-width="2.1" stroke-linejoin="round"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${c.body}" stroke-width="1.1" stroke-dasharray="14 3" opacity="0.7" transform="translate(1,-1)"/>`;
+    art += `</g>`;
+    art += orn(c.shadow, false);
+    if (bg) {
+      defs += grainF(id + '-g', '0.9', 0.4);
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#fbf9f3" filter="url(#${id}-g)"/>`;
+    }
+  } else if (style === 'guache') {
+    const brushLight = mixColor(c.accent, '#ffffff', 0.32);
+    defs += `<filter id="${id}-gou" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="17" result="gn"/><feDisplacementMap in="SourceGraphic" in2="gn" scale="4.4" result="gd"/><feDropShadow in="gd" dx="1.5" dy="2.5" stdDeviation="1.4" flood-color="#1a1410" flood-opacity="0.24"/></filter>`;
+    art += `<g filter="url(#${id}-gou)">`;
+    art += `<path d="${m.path}"${fillRule} fill="${c.body}"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="M20,65 Q120,42 225,72 L225,112 Q120,86 20,108 Z" fill="${brushLight}" opacity="0.62"/><path d="${m.accentBand}" fill="${c.shadow}" fill-opacity="0.42"/><path d="M35,148 Q125,134 215,154" fill="none" stroke="${c.accent}" stroke-width="16" stroke-linecap="round" opacity="0.55"/></g>`;
+    art += `</g>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      defs += grainF(id + '-g', '0.8', 0.45);
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#f4efe5" filter="url(#${id}-g)"/>`;
+    }
+  } else if (style === 'trico') {
+    const yarnHi = mixColor(c.accent, '#ffffff', 0.42);
+    const yarnDark = mixColor(c.shadow, '#000000', 0.22);
+    defs += `<filter id="${id}-wool" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.58" numOctaves="3" seed="21" result="wn"/><feDisplacementMap in="SourceGraphic" in2="wn" scale="2.8" result="wd"/><feDropShadow in="wd" dx="1" dy="2.2" stdDeviation="1.4" flood-color="#1a1410" flood-opacity="0.28"/></filter>`;
+    defs += `<pattern id="${id}-knit" width="14" height="12" patternUnits="userSpaceOnUse"><rect width="14" height="12" fill="${c.body}"/><path d="M1,1 L7,9 L13,1" fill="none" stroke="${yarnDark}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M1,1 L7,9 L13,1" fill="none" stroke="${yarnHi}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,-1)"/></pattern>`;
+    art += `<g filter="url(#${id}-wool)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-knit)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.accentBand}" fill="${c.accent}" fill-opacity="0.22"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${yarnDark}" stroke-width="3.6" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+    art += `</g>`;
+    art += orn('#fffaf0', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#efe9dd"/>`;
+    }
+  } else if (style === 'bordado') {
+    const sheen = mixColor(c.accent, '#ffffff', 0.48);
+    const deep = mixColor(c.shadow, '#1a1410', 0.25);
+    defs += `<pattern id="${id}-satin" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(34)"><rect width="8" height="8" fill="${c.body}"/><line x1="0" y1="2" x2="8" y2="2" stroke="${sheen}" stroke-width="2.1" opacity="0.58"/><line x1="0" y1="6" x2="8" y2="6" stroke="${c.shadow}" stroke-width="1.5" opacity="0.45"/></pattern>`;
+    defs += texF(id + '-emb', { f: 0.8, ss: 0.85, disp: 0.8, dx: 1.2, dy: 2.0, sd: 1.0, op: 0.26, seed: 12 });
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-satin)" filter="url(#${id}-emb)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.accentBand}" fill="${c.accent}" fill-opacity="0.22"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${deep}" stroke-width="4.4" stroke-linejoin="round"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${sheen}" stroke-width="3.2" stroke-dasharray="6 2.5" stroke-linecap="round"/>`;
+    art += orn('#fff8eb', true);
+    if (bg) {
+      defs += grainF(id + '-g', '0.75', 0.5);
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#f4eee2" filter="url(#${id}-g)"/>`;
+    }
+  } else if (style === 'madeira') {
+    const woodBase = mixColor(c.body, '#8c5327', 0.65);
+    const woodDark = '#4a260d';
+    const woodLight = mixColor(c.accent, '#deb075', 0.62);
+    defs += `<pattern id="${id}-woodg" width="72" height="32" patternUnits="userSpaceOnUse"><rect width="72" height="32" fill="${woodBase}"/><path d="M0,7 Q18,2 36,7 T72,7 M0,16 Q22,22 44,16 T72,16 M0,26 Q18,21 38,26 T72,26" fill="none" stroke="${woodDark}" stroke-width="2.2" opacity="0.48"/><ellipse cx="42" cy="16" rx="9" ry="3.6" fill="none" stroke="${woodDark}" stroke-width="1.6" opacity="0.42"/><path d="M0,11 Q20,6 40,11 T72,11" fill="none" stroke="${woodLight}" stroke-width="1.3" opacity="0.38"/></pattern>`;
+    defs += texF(id + '-carve', { f: 0.45, ss: 1.25, disp: 0, dx: 2.2, dy: 3.4, sd: 1.5, op: 0.34, seed: 3 });
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-woodg)" filter="url(#${id}-carve)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.path}"${fillRule} fill="none" stroke="${woodLight}" stroke-width="7" opacity="0.52" transform="translate(2.5,2.5)"/><path d="${m.path}"${fillRule} fill="none" stroke="${woodDark}" stroke-width="8" opacity="0.6" transform="translate(-2.5,-2.5)"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${woodDark}" stroke-width="3.2" stroke-linejoin="round"/>`;
+    art += orn('#f6d7a7', false);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#eee3d0"/>`;
+    }
+  } else if (style === 'ceramica') {
+    const glazeHi = mixColor(c.accent, '#ffffff', 0.58);
+    defs += `<linearGradient id="${id}-cer" x1="15%" y1="0%" x2="85%" y2="100%"><stop offset="0%" stop-color="${glazeHi}"/><stop offset="45%" stop-color="${c.body}"/><stop offset="100%" stop-color="${c.shadow}"/></linearGradient>`;
+    defs += `<pattern id="${id}-crackle" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M0,18 L14,12 L24,24 L36,16 M18,0 L14,12 M24,24 L20,36" fill="none" stroke="#ffffff" stroke-width="0.9" opacity="0.32"/></pattern>`;
+    defs += `<filter id="${id}-cerg" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="1.5" dy="3" stdDeviation="2.2" flood-color="#2c241e" flood-opacity="0.28"/></filter>`;
+    art += `<g filter="url(#${id}-cerg)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-cer)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-crackle)" clip-path="url(#${id}-c)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.path}"${fillRule} fill="none" stroke="#ffffff" stroke-width="8" opacity="0.45" transform="translate(-4,-5)"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#d9b391" stroke-width="2.6" stroke-linejoin="round"/>`;
+    art += `</g>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#f4efe8"/>`;
+    }
+  } else if (style === 'vitral') {
+    const lead = '#191d22';
+    const g1 = mixColor(c.body, '#ffffff', 0.25);
+    const g2 = mixColor(c.accent, '#fde047', 0.45);
+    const g3 = mixColor(c.body, '#38bdf8', 0.42);
+    defs += `<pattern id="${id}-vit" width="52" height="52" patternUnits="userSpaceOnUse"><polygon points="0,0 26,8 18,32 0,24" fill="${c.body}" stroke="${lead}" stroke-width="2.4"/><polygon points="26,8 52,0 52,26 30,28" fill="${g2}" stroke="${lead}" stroke-width="2.4"/><polygon points="0,24 18,32 10,52 0,52" fill="${g3}" stroke="${lead}" stroke-width="2.4"/><polygon points="18,32 30,28 52,26 42,52 10,52" fill="${g1}" stroke="${lead}" stroke-width="2.4"/><polygon points="26,8 30,28 18,32" fill="${c.shadow}" stroke="${lead}" stroke-width="2.4"/></pattern>`;
+    defs += `<radialGradient id="${id}-vitglow" cx="50%" cy="42%" r="60%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.38"/><stop offset="100%" stop-color="#000000" stop-opacity="0.18"/></radialGradient>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-vit)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-vitglow)" clip-path="url(#${id}-c)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${lead}" stroke-width="4.6" stroke-linejoin="round"/>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#1f2530"/>`;
+    }
+  } else if (style === 'mosaico') {
+    const grout = '#ebe6dc';
+    const tileLight = mixColor(c.accent, '#ffffff', 0.45);
+    defs += `<pattern id="${id}-mos" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="${grout}"/><rect x="1.5" y="1.5" width="11.5" height="11.5" rx="1.5" fill="${c.body}"/><rect x="15" y="1.5" width="11.5" height="11.5" rx="1.5" fill="${c.accent}"/><rect x="1.5" y="15" width="11.5" height="11.5" rx="1.5" fill="${tileLight}"/><rect x="15" y="15" width="11.5" height="11.5" rx="1.5" fill="${c.shadow}"/></pattern>`;
+    defs += `<filter id="${id}-mosf" x="-6%" y="-6%" width="112%" height="112%"><feDropShadow dx="1.5" dy="2.5" stdDeviation="1.5" flood-color="#1a1410" flood-opacity="0.28"/></filter>`;
+    art += `<g filter="url(#${id}-mosf)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-mos)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${mixColor(c.shadow, '#1c211f', 0.32)}" stroke-width="3.2" stroke-linejoin="round"/>`;
+    art += `</g>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#f4f0e8"/>`;
+    }
+  } else if (style === 'azulejo') {
+    const cobalt = mixColor('#1e40af', c.body, 0.24);
+    const cobaltLight = mixColor('#60a5fa', c.accent, 0.28);
+    defs += `<pattern id="${id}-az" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="#f8fbff"/><rect x="1" y="1" width="42" height="42" fill="none" stroke="${cobaltLight}" stroke-width="1" opacity="0.65"/><circle cx="22" cy="22" r="5" fill="${cobalt}"/><ellipse cx="22" cy="11" rx="3.4" ry="6.2" fill="${cobalt}" opacity="0.88"/><ellipse cx="22" cy="33" rx="3.4" ry="6.2" fill="${cobalt}" opacity="0.88"/><ellipse cx="11" cy="22" rx="6.2" ry="3.4" fill="${cobalt}" opacity="0.88"/><ellipse cx="33" cy="22" rx="6.2" ry="3.4" fill="${cobalt}" opacity="0.88"/><circle cx="0" cy="0" r="6" fill="none" stroke="${cobaltLight}" stroke-width="2.2"/><circle cx="44" cy="0" r="6" fill="none" stroke="${cobaltLight}" stroke-width="2.2"/><circle cx="0" cy="44" r="6" fill="none" stroke="${cobaltLight}" stroke-width="2.2"/><circle cx="44" cy="44" r="6" fill="none" stroke="${cobaltLight}" stroke-width="2.2"/></pattern>`;
+    defs += `<filter id="${id}-azs" x="-8%" y="-8%" width="116%" height="116%"><feDropShadow dx="1.5" dy="2.8" stdDeviation="1.8" flood-color="#1e293b" flood-opacity="0.24"/></filter>`;
+    art += `<g filter="url(#${id}-azs)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-az)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.path}"${fillRule} fill="none" stroke="#ffffff" stroke-width="7" opacity="0.55" transform="translate(-3,-4)"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${cobalt}" stroke-width="3.6" stroke-linejoin="round"/>`;
+    art += `</g>`;
+    art += orn(cobalt, true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#eef4fb"/>`;
+    }
+  } else if (style === 'marmore') {
+    const stone = mixColor(c.body, '#f7f4ee', 0.72);
+    const veinA = mixColor(c.shadow, '#64748b', 0.45);
+    const veinB = mixColor(c.body, '#d4af37', 0.55);
+    defs += `<pattern id="${id}-marb" width="120" height="120" patternUnits="userSpaceOnUse"><rect width="120" height="120" fill="${stone}"/><path d="M-10,28 Q26,12 58,42 T130,30" fill="none" stroke="${veinA}" stroke-width="2.6" opacity="0.45"/><path d="M-10,78 Q38,52 72,88 T130,74" fill="none" stroke="${veinA}" stroke-width="1.8" opacity="0.38"/><path d="M18,-10 Q48,40 24,84 T52,130" fill="none" stroke="${veinB}" stroke-width="1.3" opacity="0.52"/><path d="M74,-10 Q96,36 68,78 T98,130" fill="none" stroke="${veinA}" stroke-width="1.1" opacity="0.3"/></pattern>`;
+    defs += `<filter id="${id}-marbf" x="-8%" y="-8%" width="116%" height="116%"><feDropShadow dx="1.5" dy="2.8" stdDeviation="2.0" flood-color="#1e2421" flood-opacity="0.22"/></filter>`;
+    art += `<g filter="url(#${id}-marbf)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-marb)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.path}"${fillRule} fill="none" stroke="#ffffff" stroke-width="8" opacity="0.52" transform="translate(-3,-4)"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${mixColor(c.shadow, '#94a3b8', 0.5)}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    art += `</g>`;
+    art += orn(veinB, true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#efece6"/>`;
+    }
+  } else if (style === 'cristal') {
+    const cHi = mixColor(c.accent, '#ffffff', 0.72);
+    const cMid = mixColor(c.body, '#e0f2fe', 0.25);
+    const cDeep = mixColor(c.shadow, '#0f172a', 0.15);
+    defs += `<pattern id="${id}-crys" width="48" height="48" patternUnits="userSpaceOnUse"><polygon points="0,0 24,0 14,22" fill="${cHi}" stroke="#ffffff" stroke-width="0.9" stroke-opacity="0.78"/><polygon points="24,0 48,0 32,24 14,22" fill="${cMid}" stroke="#ffffff" stroke-width="0.9" stroke-opacity="0.78"/><polygon points="48,0 48,26 32,24" fill="${c.accent}" stroke="#ffffff" stroke-width="0.9" stroke-opacity="0.78"/><polygon points="0,0 14,22 0,48" fill="${c.body}" stroke="#ffffff" stroke-width="0.9" stroke-opacity="0.78"/><polygon points="14,22 32,24 22,48 0,48" fill="${cDeep}" opacity="0.82" stroke="#ffffff" stroke-width="0.9" stroke-opacity="0.78"/><polygon points="32,24 48,26 48,48 22,48" fill="${cHi}" opacity="0.85" stroke="#ffffff" stroke-width="0.9" stroke-opacity="0.78"/></pattern>`;
+    defs += `<filter id="${id}-crysg" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="${c.body}" flood-opacity="0.38"/></filter>`;
+    art += `<g filter="url(#${id}-crysg)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-crys)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round"/>`;
+    art += `</g>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="M62,48 L65,56 L73,59 L65,62 L62,70 L59,62 L51,59 L59,56 Z" fill="#ffffff" opacity="0.9"/><path d="M164,120 L166,126 L172,128 L166,130 L164,136 L162,130 L156,128 L162,126 Z" fill="#ffffff" opacity="0.85"/></g>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#edf6fc"/>`;
+    }
+  } else if (style === 'dourado') {
+    defs += `<linearGradient id="${id}-gold" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff8cc"/><stop offset="22%" stop-color="#f7cf46"/><stop offset="48%" stop-color="#b9770e"/><stop offset="72%" stop-color="#ffe782"/><stop offset="100%" stop-color="#8a5205"/></linearGradient>`;
+    defs += `<linearGradient id="${id}-goldrim" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#7c4704"/><stop offset="50%" stop-color="#fff6bf"/><stop offset="100%" stop-color="#d49b24"/></linearGradient>`;
+    defs += `<filter id="${id}-goldf" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="1.5" dy="3" stdDeviation="2.2" flood-color="#452702" flood-opacity="0.34"/></filter>`;
+    art += `<g filter="url(#${id}-goldf)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-gold)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.path}"${fillRule} fill="none" stroke="#fffbe0" stroke-width="7" opacity="0.58" transform="translate(-3,-4)"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="url(#${id}-goldrim)" stroke-width="3.4" stroke-linejoin="round"/>`;
+    art += `</g>`;
+    art += orn('#fffbe0', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#f7f2e4"/>`;
+    }
+  } else if (style === 'cromado') {
+    const tintTop = mixColor('#e2e8f0', c.accent, 0.16);
+    const tintBot = mixColor('#64748b', c.body, 0.22);
+    defs += `<linearGradient id="${id}-chrm" x1="0%" y1="0%" x2="12%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="28%" stop-color="${tintTop}"/><stop offset="48%" stop-color="#334155"/><stop offset="53%" stop-color="#0f172a"/><stop offset="72%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="${tintBot}"/></linearGradient>`;
+    defs += `<filter id="${id}-chrmf" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="1.5" dy="3" stdDeviation="2.2" flood-color="#0f172a" flood-opacity="0.34"/></filter>`;
+    art += `<g filter="url(#${id}-chrmf)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-chrm)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.path}"${fillRule} fill="none" stroke="#ffffff" stroke-width="6.5" opacity="0.65" transform="translate(-3,-4)"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#1e293b" stroke-width="2.6" stroke-linejoin="round"/>`;
+    art += `</g>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#e8edf2"/>`;
+    }
+  } else if (style === 'balao') {
+    const balHi = mixColor(c.accent, '#ffffff', 0.68);
+    const balDeep = mixColor(c.shadow, '#111111', 0.18);
+    defs += `<radialGradient id="${id}-balg" cx="34%" cy="28%" r="72%"><stop offset="0%" stop-color="${balHi}"/><stop offset="48%" stop-color="${c.body}"/><stop offset="100%" stop-color="${balDeep}"/></radialGradient>`;
+    defs += `<filter id="${id}-balf" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="2" dy="4" stdDeviation="2.6" flood-color="#1a1410" flood-opacity="0.28"/></filter>`;
+    art += `<g filter="url(#${id}-balf)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-balg)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.path}"${fillRule} fill="none" stroke="#ffffff" stroke-width="11" opacity="0.54" transform="translate(-5,-6)"/><path d="${m.path}"${fillRule} fill="none" stroke="${balDeep}" stroke-width="9" opacity="0.38" transform="translate(5,6)"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${balDeep}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    art += `</g>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="${mixColor(c.body, '#ffffff', 0.86)}"/>`;
+    }
+  } else if (style === 'pelucia') {
+    const furHi = mixColor(c.accent, '#ffffff', 0.42);
+    defs += `<filter id="${id}-fur" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.62" numOctaves="3" seed="25" result="fn"/><feDisplacementMap in="SourceGraphic" in2="fn" scale="4.8" result="fd"/><feDiffuseLighting in="fn" lighting-color="#fff" surfaceScale="1.2" result="fl"><feDistantLight azimuth="45" elevation="60"/></feDiffuseLighting><feComposite in="fd" in2="fl" operator="arithmetic" k1="1.15" k2="0.1" k3="0" k4="0" result="ft"/><feComposite in="ft" in2="fd" operator="in" result="ftt"/><feDropShadow in="ftt" dx="1" dy="2.5" stdDeviation="1.8" flood-color="#1a1410" flood-opacity="0.28"/></filter>`;
+    defs += `<radialGradient id="${id}-plushg" cx="45%" cy="38%" r="65%"><stop offset="0%" stop-color="${furHi}"/><stop offset="55%" stop-color="${c.body}"/><stop offset="100%" stop-color="${c.shadow}"/></radialGradient>`;
+    art += `<g filter="url(#${id}-fur)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-plushg)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.accentBand}" fill="${furHi}" fill-opacity="0.28"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${c.shadow}" stroke-width="3.2" stroke-dasharray="2 3" stroke-linecap="round"/>`;
+    art += `</g>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#f4efe8"/>`;
+    }
+  } else if (style === 'jeans') {
+    const denimBase = mixColor(c.body, '#1e3a5f', 0.7);
+    const denimThread = mixColor(denimBase, '#93c5fd', 0.35);
+    const denimDark = '#172554';
+    defs += `<pattern id="${id}-twill" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="${denimBase}"/><line x1="0" y1="2" x2="8" y2="2" stroke="${denimThread}" stroke-width="1.3" opacity="0.48"/><line x1="0" y1="6" x2="8" y2="6" stroke="${denimDark}" stroke-width="1.3" opacity="0.4"/></pattern>`;
+    defs += `<radialGradient id="${id}-wash" cx="50%" cy="46%" r="55%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.2"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0.22"/></radialGradient>`;
+    defs += texF(id + '-jtex', { f: 0.9, ss: 0.7, disp: 0.7, dx: 1.2, dy: 2.2, sd: 1.1, op: 0.28, seed: 19 });
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-twill)" filter="url(#${id}-jtex)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-wash)" clip-path="url(#${id}-c)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#1e293b" stroke-width="2.6" stroke-linejoin="round"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-dasharray="5 3.2" stroke-linecap="round" clip-path="url(#${id}-c)"/>`;
+    art += orn('#fbbf24', false);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#e8edf4"/>`;
+    }
+  } else if (style === 'glitter') {
+    const glitHi = mixColor(c.accent, '#ffffff', 0.55);
+    defs += `<linearGradient id="${id}-glbg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${c.accent}"/><stop offset="50%" stop-color="${c.body}"/><stop offset="100%" stop-color="${c.shadow}"/></linearGradient>`;
+    defs += `<pattern id="${id}-glit" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="4" cy="5" r="1.7" fill="#ffffff" opacity="0.9"/><circle cx="15" cy="4" r="1.4" fill="#fef08a" opacity="0.88"/><circle cx="21" cy="11" r="1.8" fill="${glitHi}" opacity="0.92"/><circle cx="8" cy="14" r="1.5" fill="${c.shadow}" opacity="0.6"/><circle cx="14" cy="19" r="1.9" fill="#ffffff" opacity="0.9"/><circle cx="3" cy="21" r="1.2" fill="#fef08a" opacity="0.85"/><polygon points="20,17 22,20 20,23 18,20" fill="#ffffff" opacity="0.88"/><polygon points="10,7 12,9 10,11 8,9" fill="#fef08a" opacity="0.85"/></pattern>`;
+    defs += `<filter id="${id}-glf" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="1" dy="2.5" stdDeviation="2.2" flood-color="${c.shadow}" flood-opacity="0.35"/></filter>`;
+    art += `<g filter="url(#${id}-glf)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-glbg)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-glit)" clip-path="url(#${id}-c)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"/>`;
+    art += `</g>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="M68,46 L71,54 L79,57 L71,60 L68,68 L65,60 L57,57 L65,54 Z" fill="#ffffff"/><path d="M168,128 L170,134 L176,136 L170,138 L168,144 L166,138 L160,136 L166,134 Z" fill="#fef08a"/></g>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="${mixColor(c.body, '#ffffff', 0.86)}"/>`;
+    }
+  } else if (style === 'holografico') {
+    defs += `<linearGradient id="${id}-holo" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff85c0"/><stop offset="22%" stop-color="#ffe066"/><stop offset="45%" stop-color="#6ee7b7"/><stop offset="68%" stop-color="#60a5fa"/><stop offset="88%" stop-color="#c084fc"/><stop offset="100%" stop-color="#ff85c0"/></linearGradient>`;
+    defs += `<linearGradient id="${id}-holosheen" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0"/><stop offset="44%" stop-color="#ffffff" stop-opacity="0.52"/><stop offset="56%" stop-color="#ffffff" stop-opacity="0.08"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0.4"/></linearGradient>`;
+    defs += `<filter id="${id}-holof" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="3" stdDeviation="2.8" flood-color="#8b5cf6" flood-opacity="0.32"/></filter>`;
+    art += `<g filter="url(#${id}-holof)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-holo)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-holosheen)" clip-path="url(#${id}-c)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#ffffff" stroke-width="3.0" stroke-linejoin="round"/>`;
+    art += `</g>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#f1eefb"/>`;
+    }
+  } else if (style === 'adesivo') {
+    defs += `<filter id="${id}-stkf" x="-14%" y="-14%" width="128%" height="128%"><feDropShadow dx="1.5" dy="3.5" stdDeviation="2.4" flood-color="#1a1f24" flood-opacity="0.28"/></filter>`;
+    defs += `<linearGradient id="${id}-stkgloss" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="45%" stop-color="#ffffff" stop-opacity="0.06"/><stop offset="100%" stop-color="#000000" stop-opacity="0.1"/></linearGradient>`;
+    art += `<g filter="url(#${id}-stkf)">`;
+    art += `<path d="${m.path}"${fillRule} fill="#ffffff" stroke="#ffffff" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="${c.body}"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.accentBand}" fill="${c.accent}" fill-opacity="0.45"/><path d="${m.path}"${fillRule} fill="url(#${id}-stkgloss)"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${mixColor(c.shadow, '#1c211f', 0.35)}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    art += `</g>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#edf1f5"/>`;
+    }
+  } else if (style === 'voxel') {
+    const vLight = mixColor(c.accent, '#ffffff', 0.45);
+    const vMid = c.body;
+    const vDeep = mixColor(c.shadow, '#0f172a', 0.25);
+    defs += `<pattern id="${id}-vox" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="${vMid}"/><polyline points="0,20 0,0 20,0" fill="none" stroke="${vLight}" stroke-width="1.8"/><polyline points="20,0 20,20 0,20" fill="none" stroke="${vDeep}" stroke-width="1.8"/><circle cx="10" cy="10" r="3.2" fill="${vLight}" opacity="0.48"/></pattern>`;
+    art += `<g transform="translate(6,6)"><path d="${m.path}"${fillRule} fill="${vDeep}" stroke="${vDeep}" stroke-width="1.5" stroke-linejoin="round"/></g>`;
+    art += `<g transform="translate(3,3)"><path d="${m.path}"${fillRule} fill="${c.shadow}"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-vox)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${vDeep}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    art += orn(vLight, true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#eaf1f6"/>`;
+    }
+  } else if (style === 'rubberhose') {
+    const hoseInk = '#181715';
+    const vintageFill = mixColor(c.body, '#fff3d6', 0.58);
+    const vintageShadow = mixColor(c.shadow, '#2e261f', 0.38);
+    defs += `<pattern id="${id}-rhdots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.4" fill="${vintageShadow}" opacity="0.2"/></pattern>`;
+    art += `<g transform="translate(4,5)"><path d="${m.path}"${fillRule} fill="${hoseInk}" opacity="0.32"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="${vintageFill}"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-rhdots)" clip-path="url(#${id}-c)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.accentBand}" fill="${c.body}" fill-opacity="0.28"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${hoseInk}" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round"/>`;
+    art += orn('#fff8e6', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#f4ebd8"/><circle cx="120" cy="100" r="88" fill="#fbf6e8" opacity="0.72"/>`;
+    }
+  } else if (style === 'kawaii') {
+    const kawBase = mixColor(c.body, '#ffffff', 0.42);
+    const kawTop = mixColor(c.accent, '#ffffff', 0.64);
+    const kawBorder = '#5c3d38';
+    defs += `<linearGradient id="${id}-kawg" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="${kawTop}"/><stop offset="100%" stop-color="${kawBase}"/></linearGradient>`;
+    defs += `<pattern id="${id}-kawpat" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="8" cy="10" r="2.2" fill="#ffffff" opacity="0.58"/><path d="M22,20 C22,18 25,18 25,20 C25,18 28,18 28,20 C28,23 25,25 25,25 C25,25 22,23 22,20 Z" fill="#ffffff" opacity="0.52"/></pattern>`;
+    defs += `<filter id="${id}-kawf" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#b5838d" flood-opacity="0.28"/></filter>`;
+    art += `<g filter="url(#${id}-kawf)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-kawg)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-kawpat)" clip-path="url(#${id}-c)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.path}"${fillRule} fill="none" stroke="#ffffff" stroke-width="8" opacity="0.55" transform="translate(-3,-4)"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${kawBorder}" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    art += `</g>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#fff4f7"/>`;
+    }
+  } else if (style === 'quadrinhos') {
+    const inkBlack = '#111111';
+    defs += `<pattern id="${id}-comic" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><circle cx="5" cy="5" r="2.4" fill="${c.shadow}" opacity="0.45"/></pattern>`;
+    defs += `<pattern id="${id}-hatchc" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="8" stroke="${inkBlack}" stroke-width="1.3" opacity="0.22"/></pattern>`;
+    art += `<g transform="translate(7,7)"><path d="${m.path}"${fillRule} fill="${inkBlack}"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="${c.body}"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-comic)" clip-path="url(#${id}-c)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.accentBand}" fill="${c.accent}" fill-opacity="0.42"/><path d="${m.accentBand}" fill="url(#${id}-hatchc)"/><path d="${m.path}"${fillRule} fill="none" stroke="#ffffff" stroke-width="9" opacity="0.48" transform="translate(-4,-5)"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${inkBlack}" stroke-width="5.0" stroke-linejoin="round"/>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#eef5fc"/>`;
+    }
+  } else if (style === 'cordel') {
+    const paper = '#f5ead2';
+    const woodInk = '#1a1715';
+    defs += `<filter id="${id}-xilo" x="-6%" y="-6%" width="112%" height="112%"><feTurbulence type="fractalNoise" baseFrequency="0.16" numOctaves="2" seed="31" result="xn"/><feDisplacementMap in="SourceGraphic" in2="xn" scale="2.8"/></filter>`;
+    defs += `<pattern id="${id}-gouge" width="24" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)"><rect width="24" height="16" fill="${woodInk}"/><path d="M1,4 L18,4 M4,9 L23,9 M0,14 L14,14" stroke="${paper}" stroke-width="1.8" stroke-linecap="round" opacity="0.82"/></pattern>`;
+    art += `<g filter="url(#${id}-xilo)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-gouge)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.accentBand}" fill="${c.body}" fill-opacity="0.32"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${woodInk}" stroke-width="3.6" stroke-linejoin="round"/>`;
+    art += `</g>`;
+    art += orn(paper, false);
+    if (bg) {
+      defs += grainF(id + '-g', '0.85', 0.5);
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="${paper}" filter="url(#${id}-g)"/>`;
+    }
+  } else if (style === 'grafite') {
+    const sprayEdge = mixColor(c.accent, '#ffffff', 0.35);
+    defs += `<linearGradient id="${id}-grf" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${c.accent}"/><stop offset="52%" stop-color="${c.body}"/><stop offset="100%" stop-color="${c.shadow}"/></linearGradient>`;
+    defs += `<filter id="${id}-spray" x="-12%" y="-12%" width="124%" height="124%"><feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="15" result="sn"/><feDisplacementMap in="SourceGraphic" in2="sn" scale="4.5"/></filter>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${c.accent}" stroke-width="12" opacity="0.35" filter="url(#${id}-spray)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-grf)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="M58,150 Q62,175 66,150 M115,156 Q120,185 125,156 M162,148 Q166,174 170,148" fill="${c.accent}" opacity="0.65"/><path d="${m.path}"${fillRule} fill="none" stroke="${sprayEdge}" stroke-width="6" opacity="0.55" transform="translate(-3,-4)"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#111315" stroke-width="5.2" stroke-linejoin="round"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="18 10" opacity="0.82"/>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#e5e7eb"/>`;
+    }
+  } else if (style === 'colagem') {
+    const newsprint = '#f4efe2';
+    defs += `<filter id="${id}-torn" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="22" result="cn"/><feDisplacementMap in="SourceGraphic" in2="cn" scale="3.6" result="cd"/><feDropShadow in="cd" dx="1.8" dy="3.0" stdDeviation="1.8" flood-color="#1a1410" flood-opacity="0.28"/></filter>`;
+    defs += `<pattern id="${id}-news" width="44" height="22" patternUnits="userSpaceOnUse"><rect width="44" height="22" fill="${newsprint}"/><line x1="3" y1="5" x2="38" y2="5" stroke="#9ca3af" stroke-width="2" opacity="0.55"/><line x1="3" y1="11" x2="30" y2="11" stroke="#9ca3af" stroke-width="2" opacity="0.45"/><line x1="3" y1="17" x2="40" y2="17" stroke="#9ca3af" stroke-width="2" opacity="0.55"/></pattern>`;
+    art += `<g filter="url(#${id}-torn)">`;
+    art += `<g transform="rotate(-3.5 120 100) translate(-4,3)"><path d="${m.path}"${fillRule} fill="${c.accent}"/></g>`;
+    art += `<g transform="rotate(2.8 120 100) translate(4,4)"><path d="${m.path}"${fillRule} fill="url(#${id}-news)"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="${c.body}"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.accentBand}" fill="url(#${id}-news)" fill-opacity="0.88"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#ffffff" stroke-width="2.2" stroke-dasharray="10 4" opacity="0.82"/>`;
+    art += `</g>`;
+    art += orn(c.shadow, true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#ede8dd"/>`;
+    }
+  } else if (style === 'blueprint') {
+    const bpDeep = '#134074';
+    const bpMid = '#1b5599';
+    const bpGrid = '#60a5fa';
+    defs += `<radialGradient id="${id}-bpg" cx="50%" cy="50%" r="68%"><stop offset="0%" stop-color="${bpMid}"/><stop offset="100%" stop-color="${bpDeep}"/></radialGradient>`;
+    defs += `<pattern id="${id}-bgrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20,0 L0,0 0,20" fill="none" stroke="${bpGrid}" stroke-width="0.8" opacity="0.45"/><circle cx="0" cy="0" r="1.1" fill="#ffffff" opacity="0.55"/></pattern>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-bpg)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-bgrid)" clip-path="url(#${id}-c)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#93c5fd" stroke-width="5.2" stroke-dasharray="6 4" opacity="0.45"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linejoin="round"/>`;
+    art += orn('#ffffff', false);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#0f3460"/><rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="url(#${id}-bgrid)"/>`;
+    }
+  } else if (style === 'circuito') {
+    const pcbBase = mixColor(c.body, '#0c2720', 0.65);
+    const trace = '#34d399';
+    const goldPad = '#fbbf24';
+    defs += `<pattern id="${id}-pcb" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="${pcbBase}"/><path d="M0,10 L14,10 L20,16 L32,16 M12,40 L12,26 L24,26 L30,20 L40,20 M28,0 L28,10" fill="none" stroke="${trace}" stroke-width="1.8" stroke-linecap="round" opacity="0.72"/><circle cx="32" cy="16" r="2.6" fill="${goldPad}"/><circle cx="12" cy="26" r="2.4" fill="${goldPad}"/><circle cx="28" cy="10" r="2.2" fill="#38bdf8"/></pattern>`;
+    defs += `<filter id="${id}-pcbf" x="-8%" y="-8%" width="116%" height="116%"><feDropShadow dx="1.5" dy="3" stdDeviation="2" flood-color="#051310" flood-opacity="0.38"/></filter>`;
+    art += `<g filter="url(#${id}-pcbf)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-pcb)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#94a3b8" stroke-width="4.4" stroke-linejoin="round"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${goldPad}" stroke-width="2.2" stroke-dasharray="1 13" stroke-linecap="round" clip-path="url(#${id}-c)"/>`;
+    art += `</g>`;
+    art += orn('#38bdf8', false);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#0e1b18"/>`;
+    }
+  } else if (style === 'tiedye') {
+    defs += `<radialGradient id="${id}-tdg" cx="48%" cy="46%" r="65%"><stop offset="0%" stop-color="#fff59d"/><stop offset="18%" stop-color="#ff6b9d"/><stop offset="36%" stop-color="#ffd166"/><stop offset="54%" stop-color="#34d399"/><stop offset="72%" stop-color="#38bdf8"/><stop offset="90%" stop-color="#a855f7"/><stop offset="100%" stop-color="#ff5d8f"/></radialGradient>`;
+    defs += `<filter id="${id}-tdf" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" seed="27" result="tn"/><feDisplacementMap in="SourceGraphic" in2="tn" scale="6.5" result="td"/><feDropShadow in="td" dx="1" dy="2.5" stdDeviation="1.8" flood-color="#1a1410" flood-opacity="0.22"/></filter>`;
+    art += `<g filter="url(#${id}-tdf)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-tdg)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="M120,100 Q150,55 190,45 M120,100 Q70,60 45,40 M120,100 Q165,130 195,165 M120,100 Q75,140 45,170" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" opacity="0.48"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${mixColor(c.shadow, '#1c211f', 0.28)}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    art += `</g>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#f8f5fb"/>`;
+    }
+  } else if (style === 'poa_xadrez') {
+    const stripeCol = mixColor(c.accent, '#ffffff', 0.35);
+    defs += `<pattern id="${id}-polka" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="${c.body}"/><circle cx="5" cy="5" r="3.4" fill="#ffffff" opacity="0.88"/><circle cx="15" cy="15" r="3.4" fill="#ffffff" opacity="0.88"/></pattern>`;
+    defs += `<pattern id="${id}-plaid" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#ffffff"/><rect x="0" y="0" width="11" height="22" fill="${c.accent}" fill-opacity="0.45"/><rect x="0" y="0" width="22" height="11" fill="${c.body}" fill-opacity="0.45"/><line x1="5.5" y1="0" x2="5.5" y2="22" stroke="${c.shadow}" stroke-width="1" opacity="0.4"/><line x1="0" y1="5.5" x2="22" y2="5.5" stroke="${c.shadow}" stroke-width="1" opacity="0.4"/></pattern>`;
+    defs += `<pattern id="${id}-candystr" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="${c.shadow}"/><rect width="6" height="12" fill="${stripeCol}"/></pattern>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-polka)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.accentBand}" fill="url(#${id}-plaid)"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="url(#${id}-candystr)" stroke-width="5.2" stroke-linejoin="round"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${mixColor(c.shadow, '#1c211f', 0.3)}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="${mixColor(c.body, '#ffffff', 0.86)}"/>`;
+    }
+  } else if (style === 'massinha_digitais') {
+    const clayHi = mixColor(c.accent, '#ffffff', 0.48);
+    const printCol = mixColor(c.shadow, '#1c1410', 0.3);
+    defs += texF(id + '-cdig', { f: 0.34, ss: 1.5, disp: 1.5, dx: 2.0, dy: 3.6, sd: 1.8, op: 0.28, seed: 13 });
+    defs += `<pattern id="${id}-fp" width="46" height="46" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)"><circle cx="23" cy="23" r="4" fill="none" stroke="${printCol}" stroke-width="1.2" opacity="0.34"/><circle cx="23" cy="23" r="8.5" fill="none" stroke="${printCol}" stroke-width="1.15" stroke-dasharray="16 3" opacity="0.32"/><circle cx="23" cy="23" r="13" fill="none" stroke="${printCol}" stroke-width="1.1" stroke-dasharray="22 4" opacity="0.28"/><circle cx="23" cy="23" r="17.5" fill="none" stroke="${printCol}" stroke-width="1.0" stroke-dasharray="18 5" opacity="0.24"/></pattern>`;
+    art += `<g filter="url(#${id}-cdig)">`;
+    art += `<path d="${m.path}"${fillRule} fill="${c.body}"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-fp)" clip-path="url(#${id}-c)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.path}"${fillRule} fill="none" stroke="${clayHi}" stroke-width="10" opacity="0.52" transform="translate(3,4)"/></g>`;
+    art += `</g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${printCol}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    art += orn(clayHi, true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#f4efe5"/>`;
+    }
+  } else if (style === 'gelo') {
+    const iceTop = '#f0f9ff';
+    const iceMid = mixColor('#7dd3fc', c.accent, 0.22);
+    const iceDeep = mixColor('#0284c7', c.body, 0.24);
+    defs += `<linearGradient id="${id}-iceg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${iceTop}"/><stop offset="48%" stop-color="${iceMid}"/><stop offset="100%" stop-color="${iceDeep}"/></linearGradient>`;
+    defs += `<pattern id="${id}-frost" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M8,10 L18,18 L12,28 M28,6 L24,18 L38,24 M14,36 L26,32 L34,42" fill="none" stroke="#ffffff" stroke-width="1.3" opacity="0.55"/><circle cx="34" cy="12" r="2.2" fill="#ffffff" opacity="0.52"/><circle cx="16" cy="22" r="1.5" fill="#ffffff" opacity="0.6"/></pattern>`;
+    defs += `<filter id="${id}-icef" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="1" dy="3" stdDeviation="2.6" flood-color="#0369a1" flood-opacity="0.3"/></filter>`;
+    art += `<g filter="url(#${id}-icef)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-iceg)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-frost)" clip-path="url(#${id}-c)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.path}"${fillRule} fill="none" stroke="#ffffff" stroke-width="9" opacity="0.65" transform="translate(-3,-4)"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#bae6fd" stroke-width="3.0" stroke-linejoin="round"/>`;
+    art += `</g>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#e6f5fd"/>`;
+    }
+  } else if (style === 'mel') {
+    defs += `<linearGradient id="${id}-hon" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fef08a"/><stop offset="38%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient>`;
+    defs += `<filter id="${id}-honf" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="1" dy="3" stdDeviation="2.2" flood-color="#78350f" flood-opacity="0.32"/></filter>`;
+    art += `<g filter="url(#${id}-honf)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-hon)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="M-8,18 L248,18 L248,54 Q212,76 196,46 Q178,94 158,50 Q138,88 120,48 Q98,96 80,52 Q56,82 38,48 Q16,78 -8,50 Z" fill="#fde047" opacity="0.88"/><path d="${m.path}"${fillRule} fill="none" stroke="#fffbeb" stroke-width="8" opacity="0.48" transform="translate(-3,-4)"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#92400e" stroke-width="2.4" stroke-linejoin="round"/>`;
+    art += `</g>`;
+    art += `<circle cx="72" cy="184" r="5" fill="#f59e0b" stroke="#92400e" stroke-width="1.2"/><circle cx="168" cy="186" r="4" fill="#fbbf24" stroke="#92400e" stroke-width="1.2"/>`;
+    art += orn('#fffbeb', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#fff8e1"/>`;
+    }
+  } else if (style === 'aquario') {
+    defs += `<linearGradient id="${id}-aqg" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#bae6fd"/><stop offset="45%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#0e7490"/></linearGradient>`;
+    defs += `<pattern id="${id}-fish" width="60" height="54" patternUnits="userSpaceOnUse"><circle cx="14" cy="12" r="2.2" fill="#ffffff" opacity="0.58"/><circle cx="48" cy="10" r="1.7" fill="#ffffff" opacity="0.55"/><circle cx="32" cy="44" r="2.0" fill="#ffffff" opacity="0.5"/><g transform="translate(26,24)"><ellipse cx="0" cy="0" rx="8" ry="4.8" fill="#fb923c"/><polygon points="-7,0 -13,-4 -13,4" fill="#f97316"/><circle cx="4" cy="-1" r="1.2" fill="#1c211f"/></g><g transform="translate(48,38) scale(-0.85,0.85)"><ellipse cx="0" cy="0" rx="8" ry="4.8" fill="#fde047"/><polygon points="-7,0 -13,-4 -13,4" fill="#eab308"/><circle cx="4" cy="-1" r="1.2" fill="#1c211f"/></g></pattern>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-aqg)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-fish)" clip-path="url(#${id}-c)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="M10,162 Q120,150 230,162 L230,200 L10,200 Z" fill="#f6d58e" opacity="0.78"/><path d="M52,175 Q44,148 56,128 M182,175 Q192,150 178,125" fill="none" stroke="#10b981" stroke-width="4" stroke-linecap="round"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#e0f2fe" stroke-width="3.6" stroke-linejoin="round"/>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#e0f7fa"/>`;
+    }
+  } else if (style === 'jardim_brotando') {
+    const leafGreen = mixColor('#22c55e', c.body, 0.2);
+    const deepGreen = '#15803d';
+    defs += `<pattern id="${id}-jpat" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="${leafGreen}"/><ellipse cx="10" cy="14" rx="5" ry="2.6" transform="rotate(-35 10 14)" fill="#86efac" opacity="0.72"/><ellipse cx="30" cy="28" rx="5" ry="2.6" transform="rotate(35 30 28)" fill="#16a34a" opacity="0.65"/><circle cx="26" cy="12" r="3.4" fill="#fef08a"/><circle cx="26" cy="12" r="1.5" fill="#f97316"/><circle cx="11" cy="31" r="3.4" fill="#fbcfe8"/><circle cx="11" cy="31" r="1.5" fill="#ec4899"/></pattern>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-jpat)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="M20,154 Q120,138 220,154 L220,200 L20,200 Z" fill="${deepGreen}" opacity="0.58"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${deepGreen}" stroke-width="3.4" stroke-linejoin="round"/>`;
+    art += `<circle cx="72" cy="34" r="5" fill="#f472b6"/><circle cx="72" cy="34" r="2.2" fill="#fde047"/><circle cx="166" cy="36" r="4.5" fill="#fb923c"/><circle cx="166" cy="36" r="2" fill="#ffffff"/>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#edf9ec"/>`;
+    }
+  } else if (style === 'ima') {
+    const magHi = mixColor(c.accent, '#ffffff', 0.6);
+    const magDeep = mixColor(c.shadow, '#111827', 0.25);
+    defs += `<linearGradient id="${id}-mag" x1="20%" y1="0%" x2="80%" y2="100%"><stop offset="0%" stop-color="${magHi}"/><stop offset="42%" stop-color="${c.body}"/><stop offset="100%" stop-color="${c.shadow}"/></linearGradient>`;
+    defs += `<filter id="${id}-magf" x="-12%" y="-12%" width="124%" height="124%"><feDropShadow dx="2.5" dy="5.0" stdDeviation="2.2" flood-color="#1e293b" flood-opacity="0.34"/></filter>`;
+    art += `<g transform="translate(2.5,4.5)"><path d="${m.path}"${fillRule} fill="#374151"/></g>`;
+    art += `<g filter="url(#${id}-magf)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-mag)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.path}"${fillRule} fill="none" stroke="#ffffff" stroke-width="10" opacity="0.56" transform="translate(-4,-5)"/><path d="${m.path}"${fillRule} fill="none" stroke="${magDeep}" stroke-width="6" opacity="0.32" transform="translate(3,4)"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${magDeep}" stroke-width="2.0" stroke-linejoin="round"/>`;
+    art += `</g>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#f1f5f9"/>`;
+    }
+  } else if (style === 'biscoito') {
+    const doughTop = '#f6d196';
+    const doughMid = '#dfa154';
+    const crustEdge = '#9a581c';
+    defs += `<linearGradient id="${id}-bisc" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${doughTop}"/><stop offset="55%" stop-color="${doughMid}"/><stop offset="100%" stop-color="#c37b31"/></linearGradient>`;
+    defs += `<pattern id="${id}-chips" width="38" height="38" patternUnits="userSpaceOnUse"><circle cx="9" cy="11" r="3.2" fill="#4a2511"/><circle cx="27" cy="9" r="2.6" fill="#4a2511"/><circle cx="19" cy="28" r="3.4" fill="#4a2511"/><circle cx="32" cy="29" r="1.4" fill="#b45309" opacity="0.45"/><circle cx="6" cy="27" r="1.3" fill="#b45309" opacity="0.45"/></pattern>`;
+    defs += texF(id + '-btex', { f: 0.65, ss: 0.9, disp: 1.4, dx: 1.5, dy: 3.0, sd: 1.5, op: 0.3, seed: 8 });
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-bisc)" filter="url(#${id}-btex)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-chips)" clip-path="url(#${id}-c)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${crustEdge}" stroke-width="4.2" stroke-linejoin="round"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#fff7ed" stroke-width="2.4" stroke-dasharray="6 4" stroke-linecap="round" clip-path="url(#${id}-c)"/>`;
+    art += orn('#fff7ed', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#fdf5e8"/>`;
+    }
+  } else if (style === 'slime') {
+    const slHi = mixColor(c.accent, '#ffffff', 0.56);
+    defs += `<linearGradient id="${id}-slg" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="${slHi}"/><stop offset="45%" stop-color="${c.body}"/><stop offset="100%" stop-color="${c.shadow}"/></linearGradient>`;
+    defs += `<pattern id="${id}-slbub" width="36" height="36" patternUnits="userSpaceOnUse"><circle cx="10" cy="12" r="3.2" fill="#ffffff" opacity="0.42"/><circle cx="28" cy="24" r="2.2" fill="#ffffff" opacity="0.48"/><circle cx="18" cy="28" r="1.4" fill="#ffffff" opacity="0.52"/></pattern>`;
+    defs += `<filter id="${id}-slf" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="19" result="sn"/><feDisplacementMap in="SourceGraphic" in2="sn" scale="3.4" result="sd"/><feDropShadow in="sd" dx="1.5" dy="3.5" stdDeviation="2.0" flood-color="${c.shadow}" flood-opacity="0.34"/></filter>`;
+    art += `<g filter="url(#${id}-slf)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-slg)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-slbub)" clip-path="url(#${id}-c)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.path}"${fillRule} fill="none" stroke="#ffffff" stroke-width="9" opacity="0.54" transform="translate(-4,-5)"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${c.shadow}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    art += `</g>`;
+    art += `<ellipse cx="86" cy="183" rx="7" ry="4" fill="${c.body}"/><ellipse cx="152" cy="185" rx="5.5" ry="3.5" fill="${c.accent}"/>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="${mixColor(c.body, '#ffffff', 0.87)}"/>`;
+    }
+  } else if (style === 'arcoiris') {
+    defs += `<linearGradient id="${id}-rbow" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff595e"/><stop offset="18%" stop-color="#ff595e"/><stop offset="18%" stop-color="#ff924c"/><stop offset="36%" stop-color="#ff924c"/><stop offset="36%" stop-color="#ffca3a"/><stop offset="54%" stop-color="#ffca3a"/><stop offset="54%" stop-color="#8ac926"/><stop offset="72%" stop-color="#8ac926"/><stop offset="72%" stop-color="#1982c4"/><stop offset="86%" stop-color="#1982c4"/><stop offset="86%" stop-color="#6a4c93"/><stop offset="100%" stop-color="#6a4c93"/></linearGradient>`;
+    defs += `<filter id="${id}-rbf" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="1.5" dy="3.2" stdDeviation="2.2" flood-color="#1e293b" flood-opacity="0.25"/></filter>`;
+    art += `<g filter="url(#${id}-rbf)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-rbow)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.path}"${fillRule} fill="none" stroke="#ffffff" stroke-width="7" opacity="0.45" transform="translate(-3,-4)"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round"/>`;
+    art += `</g>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#eff6ff"/>`;
+    }
+  } else if (style === 'lousa') {
+    defs += `<filter id="${id}-chalk" x="-6%" y="-6%" width="112%" height="112%"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="10" result="cn"/><feDisplacementMap in="SourceGraphic" in2="cn" scale="2.2"/></filter>`;
+    art += `<path d="${m.path}"${fillRule} fill="#1f3b2c"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#d97706" stroke-width="6.5" stroke-linejoin="round" opacity="0.7"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#f8fafc" stroke-width="3.2" stroke-dasharray="14 4" opacity="0.88" filter="url(#${id}-chalk)"/>`;
+    art += orn('#fef08a', false);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#193024"/>`;
+    }
+  } else if (style === 'chocolate') {
+    defs += `<linearGradient id="${id}-choc" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#7c4727"/><stop offset="50%" stop-color="#4e2914"/><stop offset="100%" stop-color="#2e1508"/></linearGradient>`;
+    defs += `<pattern id="${id}-sprink" width="34" height="34" patternUnits="userSpaceOnUse"><rect x="6" y="7" width="7" height="2.6" rx="1.3" transform="rotate(30 9 8)" fill="#f472b6"/><rect x="21" y="10" width="7" height="2.6" rx="1.3" transform="rotate(-35 24 11)" fill="#38bdf8"/><rect x="12" y="24" width="7" height="2.6" rx="1.3" transform="rotate(15 15 25)" fill="#fde047"/><rect x="24" y="26" width="7" height="2.6" rx="1.3" transform="rotate(-55 27 27)" fill="#ffffff"/></pattern>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-choc)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-sprink)" clip-path="url(#${id}-c)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.path}"${fillRule} fill="none" stroke="#b47b56" stroke-width="7" opacity="0.45" transform="translate(-3,-4)"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#2e1508" stroke-width="2.6" stroke-linejoin="round"/>`;
+    art += orn('#fde68a', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#f6ece4"/>`;
+    }
+  } else if (style === 'algodao_doce') {
+    defs += `<linearGradient id="${id}-ccg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f9a8d4"/><stop offset="50%" stop-color="#fbcfe8"/><stop offset="100%" stop-color="#bae6fd"/></linearGradient>`;
+    defs += `<filter id="${id}-ccf" x="-12%" y="-12%" width="124%" height="124%"><feTurbulence type="fractalNoise" baseFrequency="0.24" numOctaves="3" seed="16" result="cn"/><feDisplacementMap in="SourceGraphic" in2="cn" scale="5.5" result="cd"/><feDropShadow in="cd" dx="1" dy="3" stdDeviation="2" flood-color="#ec4899" flood-opacity="0.22"/></filter>`;
+    art += `<g filter="url(#${id}-ccf)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-ccg)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.path}"${fillRule} fill="none" stroke="#ffffff" stroke-width="10" opacity="0.58" transform="translate(-3,-4)"/></g>`;
+    art += `</g>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#fff5fa"/>`;
+    }
+  } else if (style === 'nuvem_fofa') {
+    defs += `<linearGradient id="${id}-cldg" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#dbeafe"/></linearGradient>`;
+    defs += `<filter id="${id}-cldf" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4.0" result="d"/><feDropShadow in="d" dx="0" dy="4" stdDeviation="2.5" flood-color="#60a5fa" flood-opacity="0.3"/></filter>`;
+    art += `<g filter="url(#${id}-cldf)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-cldg)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#93c5fd" stroke-width="3.0" stroke-linejoin="round"/>`;
+    art += `</g>`;
+    art += orn('#60a5fa', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#bae6fd"/>`;
+    }
+  } else if (style === 'galaxia') {
+    defs += `<radialGradient id="${id}-galg" cx="35%" cy="35%" r="75%"><stop offset="0%" stop-color="#c084fc"/><stop offset="42%" stop-color="#4c1d95"/><stop offset="100%" stop-color="#0f172a"/></radialGradient>`;
+    defs += `<pattern id="${id}-stars" width="36" height="36" patternUnits="userSpaceOnUse"><circle cx="7" cy="8" r="1.4" fill="#ffffff" opacity="0.9"/><circle cx="24" cy="6" r="1.0" fill="#fde047" opacity="0.85"/><circle cx="16" cy="24" r="1.7" fill="#a5f3fc" opacity="0.85"/><circle cx="30" cy="28" r="1.1" fill="#ffffff" opacity="0.75"/></pattern>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-galg)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-stars)" clip-path="url(#${id}-c)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#e879f9" stroke-width="2.8" stroke-linejoin="round"/>`;
+    art += orn('#fde047', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#0b1026"/>`;
+    }
+  } else if (style === 'confete') {
+    defs += `<pattern id="${id}-conf" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="#fffdf7"/><rect x="4" y="5" width="7" height="3.5" transform="rotate(25 7 7)" fill="#f43f5e"/><rect x="19" y="6" width="7" height="3.5" transform="rotate(-30 22 8)" fill="#3b82f6"/><circle cx="11" cy="21" r="2.6" fill="#eab308"/><rect x="20" y="21" width="7" height="3.5" transform="rotate(50 23 23)" fill="#10b981"/><circle cx="29" cy="15" r="2.2" fill="#a855f7"/></pattern>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-conf)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${c.body}" stroke-width="3.6" stroke-linejoin="round"/>`;
+    art += orn(c.body, true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#f4f1ea"/>`;
+    }
+  } else if (style === 'melancia') {
+    defs += `<pattern id="${id}-seeds" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#fb4d5c"/><ellipse cx="9" cy="9" rx="1.6" ry="3.2" transform="rotate(20 9 9)" fill="#1c211f"/><ellipse cx="21" cy="20" rx="1.6" ry="3.2" transform="rotate(-20 21 20)" fill="#1c211f"/></pattern>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-seeds)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#dcfce7" stroke-width="7.2" stroke-linejoin="round"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#15803d" stroke-width="4.2" stroke-linejoin="round"/>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#fff1f2"/>`;
+    }
+  } else if (style === 'queijo') {
+    defs += `<pattern id="${id}-holes" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="#fbbf24"/><circle cx="12" cy="14" r="5.5" fill="#d97706" opacity="0.65"/><circle cx="13" cy="15" r="4.2" fill="#fde68a"/><circle cx="32" cy="30" r="4.5" fill="#d97706" opacity="0.65"/><circle cx="33" cy="31" r="3.4" fill="#fde68a"/><circle cx="33" cy="10" r="2.8" fill="#d97706" opacity="0.6"/></pattern>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-holes)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#b45309" stroke-width="2.8" stroke-linejoin="round"/>`;
+    art += orn('#fffbeb', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#fef9c3"/>`;
+    }
+  } else if (style === 'washitape') {
+    defs += `<pattern id="${id}-washi" width="48" height="48" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><rect x="0" y="0" width="48" height="16" fill="#fda4af" opacity="0.88"/><circle cx="10" cy="8" r="2.2" fill="#ffffff"/><circle cx="28" cy="8" r="2.2" fill="#ffffff"/><rect x="0" y="16" width="48" height="16" fill="#93c5fd" opacity="0.88"/><line x1="0" y1="24" x2="48" y2="24" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 4"/><rect x="0" y="32" width="48" height="16" fill="#fde047" opacity="0.88"/><path d="M0,40 L8,35 L16,45 L24,35 L32,45 L40,35 L48,40" fill="none" stroke="#ffffff" stroke-width="1.8"/></pattern>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-washi)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#64748b" stroke-width="2.2" stroke-linejoin="round"/>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#f8fafc"/>`;
+    }
+  } else if (style === 'pelicula_bolhas') {
+    const bubBg = mixColor(c.body, '#e0f2fe', 0.45);
+    defs += `<pattern id="${id}-sbub" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="${bubBg}"/><circle cx="14" cy="14" r="9" fill="#ffffff" fill-opacity="0.22" stroke="#ffffff" stroke-width="1.4"/><circle cx="11" cy="11" r="2.2" fill="#ffffff" opacity="0.85"/><circle cx="31" cy="29" r="7" fill="#fbcfe8" fill-opacity="0.28" stroke="#ffffff" stroke-width="1.2"/><circle cx="29" cy="27" r="1.8" fill="#ffffff" opacity="0.85"/></pattern>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-sbub)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round"/>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#eff8ff"/>`;
+    }
+  } else if (style === 'folha_outono') {
+    const f1 = mixColor('#ea580c', c.body, 0.25);
+    const f2 = mixColor('#eab308', c.accent, 0.25);
+    const f3 = '#15803d';
+    defs += `<pattern id="${id}-fpat" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="#fef3c7"/><ellipse cx="14" cy="14" rx="9" ry="4.5" transform="rotate(-30 14 14)" fill="${f1}"/><ellipse cx="32" cy="14" rx="8" ry="4" transform="rotate(35 32 14)" fill="${f2}"/><ellipse cx="22" cy="32" rx="10" ry="4.8" transform="rotate(10 22 32)" fill="${f3}"/></pattern>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-fpat)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#7c2d12" stroke-width="2.6" stroke-linejoin="round"/>`;
+    art += orn('#fffbeb', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#fef9ee"/>`;
     }
   } else {
     // Vector flat / sample mode for ponto-cruz & pixel art

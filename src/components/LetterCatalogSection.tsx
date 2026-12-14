@@ -5,10 +5,12 @@ import { LetterThumb } from './TimelineStrip';
 import type { LetterConfig, LetterId } from '../types/studio';
 
 interface LetterCatalogSectionProps {
+  showWordCards: boolean;
   onAddLetterToSequence: (letterId: LetterId) => void;
 }
 
 export const LetterCatalogSection = memo(function LetterCatalogSection({
+  showWordCards,
   onAddLetterToSequence,
 }: LetterCatalogSectionProps) {
   return (
@@ -52,7 +54,7 @@ export const LetterCatalogSection = memo(function LetterCatalogSection({
               <div>
                 <LetterThumb letterCfg={cfg} />
                 <h3 className="font-display mt-2.5 text-base font-bold text-[#1d2421]">
-                  {def.id} · {def.exemplo}
+                  {showWordCards ? `${def.id} · ${def.exemplo}` : def.nome}
                 </h3>
                 <p className="text-xs text-[#56645e]">
                   {pal.n} · {styleEntry.n}

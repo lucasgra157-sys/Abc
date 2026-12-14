@@ -8,11 +8,24 @@ import {
   PALS,
   STYLES,
 } from '../lib/letterEngine';
+import {
+  ENTRANCE_ANIMS,
+  EXIT_ANIMS,
+  IDLE_ANIMS,
+} from '../lib/videoRenderer';
 import { LetterThumb } from './TimelineStrip';
-import type { BackdropTheme, FaceExpression, SceneItem } from '../types/studio';
+import type {
+  BackdropTheme,
+  EntranceAnimId,
+  ExitAnimId,
+  FaceExpression,
+  IdleAnimId,
+  SceneItem,
+} from '../types/studio';
 
 interface SceneEditorModalProps {
   scene: SceneItem;
+  showWordCards: boolean;
   onClose: () => void;
   onSave: (updated: SceneItem) => void;
 }
@@ -31,7 +44,12 @@ const BACKDROP_OPTIONS: { id: Exclude<BackdropTheme, 'auto'>; label: string }[] 
   { id: 'artepop', label: 'Estúdio Arte Pop' },
 ];
 
-export function SceneEditorModal({ scene, onClose, onSave }: SceneEditorModalProps) {
+export function SceneEditorModal({
+  scene,
+  showWordCards,
+  onClose,
+  onSave,
+}: SceneEditorModalProps) {
   const [draft, setDraft] = useState<SceneItem>(() => ({
     ...scene,
     letter: { ...scene.letter },
@@ -86,7 +104,7 @@ export function SceneEditorModal({ scene, onClose, onSave }: SceneEditorModalPro
             <LetterThumb letterCfg={draft.letter} />
             <div className="text-center">
               <p className="font-display text-base font-bold text-[#1d2421]">
-                {letterDef.nome} · {letterDef.exemplo}
+                {showWordCards ? `${letterDef.nome} · ${letterDef.exemplo}` : letterDef.nome}
               </p>
               <p className="text-xs text-[#56645e]">
                 {draft.letter.paletteName} ·{' '}
@@ -124,13 +142,13 @@ export function SceneEditorModal({ scene, onClose, onSave }: SceneEditorModalPro
               <span className="text-xs font-bold tracking-wider text-[#56645e] uppercase">
                 Estilo artístico
               </span>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex max-h-36 flex-wrap gap-1.5 overflow-y-auto pr-1">
                 {STYLES.map((st) => (
                   <button
                     key={st.id}
                     type="button"
                     onClick={() => updateLetter({ style: st.id })}
-                    className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-medium ${
+                    className={`cursor-pointer whitespace-nowrap rounded-lg border px-2.5 py-1 text-xs font-medium ${
                       draft.letter.style === st.id
                         ? 'border-[#2c7a73] bg-[#2c7a73] text-white'
                         : 'border-[#d6dcd4] bg-[#f8faf7] text-[#1d2421]'
@@ -229,6 +247,75 @@ export function SceneEditorModal({ scene, onClose, onSave }: SceneEditorModalPro
                   {BACKDROP_OPTIONS.map((b) => (
                     <option key={b.id} value={b.id}>
                       {b.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Scene Animations: Entrance / Idle / Exit */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="flex flex-col gap-1.5">
+                <span className="text-xs font-bold tracking-wider text-[#56645e] uppercase">
+                  Entrada
+                </span>
+                <select
+                  value={draft.entrance}
+                  onChange={(e) =>
+                    setDraft((prev) => ({
+                      ...prev,
+                      entrance: e.target.value as EntranceAnimId,
+                    }))
+                  }
+                  className="rounded-lg border border-[#d6dcd4] bg-[#f8faf7] px-2.5 py-2 text-xs font-medium text-[#1d2421]"
+                >
+                  {ENTRANCE_ANIMS.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <span className="text-xs font-bold tracking-wider text-[#56645e] uppercase">
+                  Contínua
+                </span>
+                <select
+                  value={draft.animation}
+                  onChange={(e) =>
+                    setDraft((prev) => ({
+                      ...prev,
+                      animation: e.target.value as IdleAnimId,
+                    }))
+                  }
+                  className="rounded-lg border border-[#d6dcd4] bg-[#f8faf7] px-2.5 py-2 text-xs font-medium text-[#1d2421]"
+                >
+                  {IDLE_ANIMS.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <span className="text-xs font-bold tracking-wider text-[#56645e] uppercase">
+                  Saída
+                </span>
+                <select
+                  value={draft.exit}
+                  onChange={(e) =>
+                    setDraft((prev) => ({
+                      ...prev,
+                      exit: e.target.value as ExitAnimId,
+                    }))
+                  }
+                  className="rounded-lg border border-[#d6dcd4] bg-[#f8faf7] px-2.5 py-2 text-xs font-medium text-[#1d2421]"
+                >
+                  {EXIT_ANIMS.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.label}
                     </option>
                   ))}
                 </select>

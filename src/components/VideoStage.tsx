@@ -22,6 +22,7 @@ interface VideoStageProps {
   currentTime: number;
   totalDuration: number;
   activeSceneIndex: number;
+  showWordCards: boolean;
   isPlaying: boolean;
   isMuted: boolean;
   isLoadingAssets: boolean;
@@ -48,6 +49,7 @@ export function VideoStage({
   currentTime,
   totalDuration,
   activeSceneIndex,
+  showWordCards,
   isPlaying,
   isMuted,
   isLoadingAssets,
@@ -89,7 +91,11 @@ export function VideoStage({
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
         <div className="flex items-baseline gap-2">
           <h2 className="font-display text-lg font-bold text-[#1d2421]">
-            {activeLetterDef ? `${activeLetterDef.nome} · ${activeLetterDef.exemplo}` : 'Sem cena'}
+            {activeLetterDef
+              ? showWordCards
+                ? `${activeLetterDef.nome} · ${activeLetterDef.exemplo}`
+                : activeLetterDef.nome
+              : 'Sem cena'}
           </h2>
           {activeScene && (
             <span className="text-sm text-[#56645e]">

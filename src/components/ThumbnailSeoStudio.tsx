@@ -139,19 +139,7 @@ export const ThumbnailSeoStudio = memo(function ThumbnailSeoStudio({
   };
 
   const handleRandomizeThumb = () => {
-    const styles: LetterStyleId[] = [
-      'feltro',
-      'aquarela',
-      'papel',
-      'flat',
-      'neon',
-      'steampunk',
-      'aurora',
-      'shabby',
-      'cartoon',
-      'synthwave',
-      'artepop',
-    ];
+    const styles: LetterStyleId[] = STYLES.map((s) => s.id);
     const defaultLetters: LetterId[] = ['A', 'B', 'C'];
     const letters = [0, 1, 2].map((i) =>
       createRandomLetterConfig(

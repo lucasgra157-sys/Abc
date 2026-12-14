@@ -40,7 +40,59 @@ export type LetterStyleId =
   | 'shabby'
   | 'cartoon'
   | 'synthwave'
-  | 'artepop';
+  | 'artepop'
+  | 'massinha'
+  | 'giz_cera'
+  | 'lapis_cor'
+  | 'guache'
+  | 'trico'
+  | 'bordado'
+  | 'madeira'
+  | 'ceramica'
+  | 'vitral'
+  | 'mosaico'
+  | 'azulejo'
+  | 'marmore'
+  | 'cristal'
+  | 'dourado'
+  | 'cromado'
+  | 'balao'
+  | 'pelucia'
+  | 'jeans'
+  | 'glitter'
+  | 'holografico'
+  | 'adesivo'
+  | 'voxel'
+  | 'rubberhose'
+  | 'kawaii'
+  | 'quadrinhos'
+  | 'cordel'
+  | 'grafite'
+  | 'colagem'
+  | 'blueprint'
+  | 'circuito'
+  | 'tiedye'
+  | 'poa_xadrez'
+  | 'massinha_digitais'
+  | 'gelo'
+  | 'mel'
+  | 'aquario'
+  | 'jardim_brotando'
+  | 'ima'
+  | 'biscoito'
+  | 'slime'
+  | 'arcoiris'
+  | 'lousa'
+  | 'chocolate'
+  | 'algodao_doce'
+  | 'nuvem_fofa'
+  | 'galaxia'
+  | 'confete'
+  | 'melancia'
+  | 'queijo'
+  | 'washitape'
+  | 'pelicula_bolhas'
+  | 'folha_outono';
 
 export type OrnamentId = 'estrelas' | 'flores' | 'listras' | 'nenhum';
 
@@ -60,9 +112,24 @@ export type BackdropTheme =
   | 'synthwave'
   | 'artepop';
 
-export type TransitionStyle = 'pulo' | 'deslize' | 'nuvem';
+export type EntranceAnimId =
+  | 'pulo_squash'
+  | 'desenho'
+  | 'montagem'
+  | 'balao_infla'
+  | 'carimbo'
+  | 'origami';
 
-export type LetterAnimationStyle = 'alegre' | 'passeio' | 'suave';
+export type IdleAnimId =
+  | 'respiracao'
+  | 'rede'
+  | 'flutuacao'
+  | 'olhinhos'
+  | 'piscadinha'
+  | 'brilho'
+  | 'gelatina';
+
+export type ExitAnimId = 'baloes' | 'estrelas' | 'sorvete' | 'portinha';
 
 export type SequenceOrderMode = 'az' | 'aleatorio';
 
@@ -95,7 +162,9 @@ export interface SceneItem {
   letter: LetterConfig;
   durationSec: number;
   backdrop: Exclude<BackdropTheme, 'auto'>;
-  animation: LetterAnimationStyle;
+  entrance: EntranceAnimId;
+  animation: IdleAnimId;
+  exit: ExitAnimId;
   yOffset: number;
   scaleFactor: number;
 }
@@ -107,7 +176,11 @@ export interface SequenceSettings {
   enabledLetters: LetterId[];
   enabledStyles: LetterStyleId[];
   backdropTheme: BackdropTheme;
-  transitionStyle: TransitionStyle;
+  entranceMode: 'auto' | EntranceAnimId;
+  idleMode: 'auto' | IdleAnimId;
+  exitMode: 'auto' | ExitAnimId;
+  focusChoreography: boolean;
+  showWordCards: boolean;
   showLabels: boolean;
   showProgressBar: boolean;
   enableAudio: boolean;

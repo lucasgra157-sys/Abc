@@ -16,6 +16,9 @@ import {
   renderLetterToCanvas,
 } from './lib/letterEngine';
 import {
+  ENTRANCE_ANIMS,
+  EXIT_ANIMS,
+  IDLE_ANIMS,
   exportSequenceToVideo,
   formatTimecode,
   renderFrameToCanvas,
@@ -23,7 +26,9 @@ import {
 } from './lib/videoRenderer';
 import type {
   BackdropTheme,
-  LetterAnimationStyle,
+  EntranceAnimId,
+  ExitAnimId,
+  IdleAnimId,
   LetterId,
   SceneItem,
   SequenceSettings,
@@ -43,7 +48,9 @@ const BACKDROP_POOL: Exclude<BackdropTheme, 'auto'>[] = [
   'artepop',
 ];
 
-const ANIM_POOL: LetterAnimationStyle[] = ['alegre', 'passeio', 'suave'];
+const ENTRANCE_POOL: EntranceAnimId[] = ENTRANCE_ANIMS.map((a) => a.id);
+const IDLE_POOL: IdleAnimId[] = IDLE_ANIMS.map((a) => a.id);
+const EXIT_POOL: ExitAnimId[] = EXIT_ANIMS.map((a) => a.id);
 
 let sceneCounter = 0;
 const nextSceneId = () => `scene-${Date.now()}-${++sceneCounter}`;
@@ -51,6 +58,21 @@ const nextSceneId = () => `scene-${Date.now()}-${++sceneCounter}`;
 function pickBackdrop(theme: BackdropTheme): Exclude<BackdropTheme, 'auto'> {
   if (theme !== 'auto') return theme;
   return BACKDROP_POOL[Math.floor(Math.random() * BACKDROP_POOL.length)];
+}
+
+function pickEntrance(mode: SequenceSettings['entranceMode']): EntranceAnimId {
+  if (mode !== 'auto') return mode;
+  return ENTRANCE_POOL[Math.floor(Math.random() * ENTRANCE_POOL.length)];
+}
+
+function pickIdle(mode: SequenceSettings['idleMode']): IdleAnimId {
+  if (mode !== 'auto') return mode;
+  return IDLE_POOL[Math.floor(Math.random() * IDLE_POOL.length)];
+}
+
+function pickExit(mode: SequenceSettings['exitMode']): ExitAnimId {
+  if (mode !== 'auto') return mode;
+  return EXIT_POOL[Math.floor(Math.random() * EXIT_POOL.length)];
 }
 
 function buildSceneDurations(totalSec: number, perSceneSec: number): number[] {
@@ -95,7 +117,9 @@ function createSceneItem(
     letter,
     durationSec,
     backdrop: pickBackdrop(settings.backdropTheme),
-    animation: ANIM_POOL[Math.floor(Math.random() * ANIM_POOL.length)],
+    entrance: pickEntrance(settings.entranceMode),
+    animation: pickIdle(settings.idleMode),
+    exit: pickExit(settings.exitMode),
     yOffset: Math.round((Math.random() - 0.5) * 26),
     scaleFactor: 0.95 + Math.random() * 0.1,
   };
@@ -173,12 +197,16 @@ function getSceneIndexAtTime(scenes: SceneItem[], timeSec: number): number {
 
 const DEFAULT_SETTINGS: SequenceSettings = {
   orderMode: 'az',
-  totalDurationSec: 78,
-  sceneDurationSec: 3,
+  totalDurationSec: 104,
+  sceneDurationSec: 4,
   enabledLetters: [...LETTER_IDS],
   enabledStyles: STYLES.map((s) => s.id),
   backdropTheme: 'auto',
-  transitionStyle: 'pulo',
+  entranceMode: 'auto',
+  idleMode: 'auto',
+  exitMode: 'auto',
+  focusChoreography: true,
+  showWordCards: true,
   showLabels: true,
   showProgressBar: true,
   enableAudio: true,
@@ -458,12 +486,29 @@ export default function App() {
         setCurrentTime(0);
         setActiveSceneIndex(0);
         setIsPlaying(false);
-      } else if (patch.backdropTheme !== undefined) {
-        const theme = patch.backdropTheme;
+      } else if (
+        patch.backdropTheme !== undefined ||
+        patch.entranceMode !== undefined ||
+        patch.idleMode !== undefined ||
+        patch.exitMode !== undefined
+      ) {
         setScenes((curr) =>
           curr.map((item) => ({
             ...item,
-            backdrop: pickBackdrop(theme),
+            backdrop:
+              patch.backdropTheme !== undefined
+                ? pickBackdrop(patch.backdropTheme)
+                : item.backdrop,
+            entrance:
+              patch.entranceMode !== undefined
+                ? pickEntrance(patch.entranceMode)
+                : item.entrance,
+            animation:
+              patch.idleMode !== undefined
+                ? pickIdle(patch.idleMode)
+                : item.animation,
+            exit:
+              patch.exitMode !== undefined ? pickExit(patch.exitMode) : item.exit,
           }))
         );
       }
@@ -630,9 +675,8 @@ export default function App() {
           </h1>
           <p className="max-w-3xl text-sm text-[#56645e] sm:text-base">
             Crie vídeos animados percorrendo todas as letras de A a Z com olhos,
-            boca e expressões alegres em 14 estilos: feltro, aquarela, papel,
-            ponto-cruz, pixel art, nanquim, vetor, neon, steampunk, aurora,
-            shabby chic, cartoon, synthwave e arte pop.
+            boca e expressões alegres em {STYLES.length} estilos artesanais,
+            artísticos e texturizados, com cenários independentes em Full HD.
           </p>
         </section>
 
@@ -646,6 +690,7 @@ export default function App() {
             currentTime={currentTime}
             totalDuration={totalDuration}
             activeSceneIndex={activeSceneIndex}
+            showWordCards={settings.showWordCards}
             isPlaying={isPlaying}
             isMuted={isMuted}
             isLoadingAssets={isLoadingAssets}
@@ -682,6 +727,7 @@ export default function App() {
           activeSceneIndex={activeSceneIndex}
           totalDuration={totalDuration}
           isAzOrder={settings.orderMode === 'az'}
+          showWordCards={settings.showWordCards}
           onSelectScene={jumpToScene}
           onRerollScene={handleRerollScene}
           onEditScene={setEditingScene}
@@ -690,7 +736,10 @@ export default function App() {
         />
 
         {/* Alphabet A-Z Catalog */}
-        <LetterCatalogSection onAddLetterToSequence={handleAddScene} />
+        <LetterCatalogSection
+          showWordCards={settings.showWordCards}
+          onAddLetterToSequence={handleAddScene}
+        />
 
         {/* YouTube Thumbnail & SEO Studio */}
         <ThumbnailSeoStudio scenes={scenes} />
@@ -699,6 +748,7 @@ export default function App() {
       {editingScene && (
         <SceneEditorModal
           scene={editingScene}
+          showWordCards={settings.showWordCards}
           onClose={() => setEditingScene(null)}
           onSave={handleSaveEditedScene}
         />
