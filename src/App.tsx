@@ -13,6 +13,7 @@ import {
   STYLES,
   createRandomLetterConfig,
   getCachedLetterCanvas,
+  pickWordForLetter,
   renderLetterToCanvas,
 } from './lib/letterEngine';
 import {
@@ -112,13 +113,30 @@ function createSceneItem(
     forcedLetter,
     preferredPalIndex
   );
+  if (settings.orderMode === 'abc_cantado') {
+    letter.expression = 'cantando';
+  }
+  const word = pickWordForLetter(
+    letter.letter,
+    settings.orderMode === 'abc_animais'
+  );
+  const animation: IdleAnimId =
+    settings.idleMode !== 'auto'
+      ? settings.idleMode
+      : settings.orderMode === 'soletrando'
+        ? 'soletrando_letras'
+        : settings.orderMode === 'abc_cantado' && Math.random() < 0.6
+          ? 'danca_musical'
+          : pickIdle('auto');
+
   return {
     id: nextSceneId(),
     letter,
+    word,
     durationSec,
     backdrop: pickBackdrop(settings.backdropTheme),
     entrance: pickEntrance(settings.entranceMode),
-    animation: pickIdle(settings.idleMode),
+    animation,
     exit: pickExit(settings.exitMode),
     yOffset: Math.round((Math.random() - 0.5) * 26),
     scaleFactor: 0.95 + Math.random() * 0.1,
@@ -134,13 +152,49 @@ function shuffleArray<T>(items: T[]): T[] {
   return arr;
 }
 
+const VOWEL_IDS: LetterId[] = ['A', 'E', 'I', 'O', 'U'];
+
 function generateSequence(settings: SequenceSettings): SceneItem[] {
   const lettersPool = settings.enabledLetters.length
     ? settings.enabledLetters
     : LETTER_IDS;
 
-  // Ordered A-Z mode: guaranteed alphabetical traversal A -> Z
-  if (settings.orderMode === 'az') {
+  // Vowels-only mode: guaranteed A -> E -> I -> O -> U
+  if (settings.orderMode === 'so_vogais') {
+    const selectedVowels = VOWEL_IDS.filter((v) => lettersPool.includes(v));
+    const pool = selectedVowels.length ? selectedVowels : VOWEL_IDS;
+    const palOffset = Math.floor(Math.random() * PALS.length);
+    return pool.map((letterId, idx) =>
+      createSceneItem(
+        settings,
+        settings.sceneDurationSec,
+        letterId,
+        (idx + palOffset) % PALS.length
+      )
+    );
+  }
+
+  // Quiz mode: shuffled traversal of all selected letters
+  if (settings.orderMode === 'qual_letra') {
+    const shuffled = shuffleArray(lettersPool);
+    const palOffset = Math.floor(Math.random() * PALS.length);
+    return shuffled.map((letterId, idx) =>
+      createSceneItem(
+        settings,
+        settings.sceneDurationSec,
+        letterId,
+        (idx + palOffset) % PALS.length
+      )
+    );
+  }
+
+  // Ordered educational modes (A->Z, Soletrando, ABC Cantado, ABC dos Animais)
+  if (
+    settings.orderMode === 'az' ||
+    settings.orderMode === 'soletrando' ||
+    settings.orderMode === 'abc_cantado' ||
+    settings.orderMode === 'abc_animais'
+  ) {
     const palOffset = Math.floor(Math.random() * PALS.length);
     return lettersPool.map((letterId, idx) =>
       createSceneItem(
@@ -470,7 +524,19 @@ export default function App() {
 
   const handleChangeSettings = useCallback(
     (patch: Partial<SequenceSettings>) => {
+      const prevMode = settingsRef.current.orderMode;
       const next = { ...settingsRef.current, ...patch };
+      if (patch.orderMode === 'so_vogais' && patch.enabledLetters === undefined) {
+        next.enabledLetters = [...VOWEL_IDS];
+      } else if (
+        patch.orderMode !== undefined &&
+        patch.orderMode !== 'so_vogais' &&
+        prevMode === 'so_vogais' &&
+        patch.enabledLetters === undefined &&
+        next.enabledLetters.length === VOWEL_IDS.length
+      ) {
+        next.enabledLetters = [...LETTER_IDS];
+      }
       setSettings(next);
 
       if (
@@ -674,9 +740,9 @@ export default function App() {
             Gerador de vídeos infantis 1920×1080 com alfabeto de A a Z
           </h1>
           <p className="max-w-3xl text-sm text-[#56645e] sm:text-base">
-            Crie vídeos animados percorrendo todas as letras de A a Z com olhos,
-            boca e expressões alegres em {STYLES.length} estilos artesanais,
-            artísticos e texturizados, com cenários independentes em Full HD.
+            Crie vídeos animados percorrendo o alfabeto de A a Z com olhos,
+            boca, 78 palavras ilustradas (com animais brasileiros), {IDLE_ANIMS.length}{' '}
+            animações contínuas e {STYLES.length} estilos artesanais em Full HD.
           </p>
         </section>
 
@@ -726,7 +792,7 @@ export default function App() {
           scenes={scenes}
           activeSceneIndex={activeSceneIndex}
           totalDuration={totalDuration}
-          isAzOrder={settings.orderMode === 'az'}
+          orderMode={settings.orderMode}
           showWordCards={settings.showWordCards}
           onSelectScene={jumpToScene}
           onRerollScene={handleRerollScene}
@@ -742,7 +808,7 @@ export default function App() {
         />
 
         {/* YouTube Thumbnail & SEO Studio */}
-        <ThumbnailSeoStudio scenes={scenes} />
+        <ThumbnailSeoStudio scenes={scenes} orderMode={settings.orderMode} />
       </main>
 
       {editingScene && (

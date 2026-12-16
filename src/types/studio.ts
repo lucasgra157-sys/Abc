@@ -92,7 +92,17 @@ export type LetterStyleId =
   | 'queijo'
   | 'washitape'
   | 'pelicula_bolhas'
-  | 'folha_outono';
+  | 'folha_outono'
+  | 'croche'
+  | 'kirigami'
+  | 'natal'
+  | 'massinha_3d'
+  | 'madeira_marchetaria'
+  | 'graffiti_urbano'
+  | 'boia_verao'
+  | 'veludo'
+  | 'areia_praia'
+  | 'patchwork';
 
 export type OrnamentId = 'estrelas' | 'flores' | 'listras' | 'nenhum';
 
@@ -127,11 +137,29 @@ export type IdleAnimId =
   | 'olhinhos'
   | 'piscadinha'
   | 'brilho'
-  | 'gelatina';
+  | 'gelatina'
+  | 'pulo_continuo'
+  | 'confete_letras'
+  | 'danca_musical'
+  | 'giro_alegre'
+  | 'soletrando_letras';
 
 export type ExitAnimId = 'baloes' | 'estrelas' | 'sorvete' | 'portinha';
 
-export type SequenceOrderMode = 'az' | 'aleatorio';
+export type SequenceOrderMode =
+  | 'az'
+  | 'aleatorio'
+  | 'soletrando'
+  | 'qual_letra'
+  | 'so_vogais'
+  | 'abc_cantado'
+  | 'abc_animais';
+
+export interface WordOption {
+  word: string;
+  isAnimal?: boolean;
+  isBrazilianAnimal?: boolean;
+}
 
 export interface LetterPalette {
   n: string;
@@ -160,6 +188,7 @@ export interface LetterConfig {
 export interface SceneItem {
   id: string;
   letter: LetterConfig;
+  word: string;
   durationSec: number;
   backdrop: Exclude<BackdropTheme, 'auto'>;
   entrance: EntranceAnimId;

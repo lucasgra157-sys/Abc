@@ -1,6 +1,6 @@
 import { LETTERS, STYLES } from './letterEngine';
 import { formatTimecode } from './videoRenderer';
-import type { SceneItem } from '../types/studio';
+import type { SceneItem, SequenceOrderMode } from '../types/studio';
 
 export type SeoGoal = 'educativo' | 'cores' | 'sons' | 'calma';
 
@@ -17,16 +17,20 @@ export interface SeoPackage {
 export function generateYoutubeSeoPackage(
   scenes: SceneItem[],
   goal: SeoGoal,
-  focusKeyword: string
+  focusKeyword: string,
+  orderMode: SequenceOrderMode = 'az'
 ): SeoPackage {
   const uniqueLetters: string[] = [];
   const uniqueStyles: string[] = [];
+  const featuredWords: string[] = [];
 
   for (const sc of scenes) {
     const lId = LETTERS[sc.letter.letter].id;
     if (!uniqueLetters.includes(lId)) uniqueLetters.push(lId);
     const sName = STYLES.find((s) => s.id === sc.letter.style)?.n ?? sc.letter.style;
     if (!uniqueStyles.includes(sName)) uniqueStyles.push(sName);
+    const word = sc.word || LETTERS[sc.letter.letter].exemplo;
+    if (!featuredWords.includes(word)) featuredWords.push(word);
   }
 
   const totalSec = scenes.reduce((acc, s) => acc + s.durationSec, 0);
@@ -36,15 +40,47 @@ export function generateYoutubeSeoPackage(
       : `${totalSec} Segundos`;
 
   const rangeLabel =
-    uniqueLetters.length >= 26
-      ? 'A a Z'
-      : `${uniqueLetters[0] || 'A'} até ${uniqueLetters[uniqueLetters.length - 1] || 'Z'}`;
+    orderMode === 'so_vogais'
+      ? 'A · E · I · O · U'
+      : uniqueLetters.length >= 26
+        ? 'A a Z'
+        : `${uniqueLetters[0] || 'A'} até ${uniqueLetters[uniqueLetters.length - 1] || 'Z'}`;
 
   const focus = focusKeyword.trim();
   const focusPrefix = focus ? `${focus} — ` : '';
 
   let titleOptions: string[] = [];
-  if (goal === 'educativo') {
+  if (orderMode === 'so_vogais') {
+    titleOptions = [
+      `${focusPrefix}Aprenda as Vogais A E I O U para Crianças (${durationText})`,
+      `Vogais Divertidas com Olhos e Boca · A E I O U Infantil`,
+      `${focusPrefix}Brincando com as 5 Vogais | Alfabetização Infantil`,
+    ];
+  } else if (orderMode === 'abc_animais') {
+    titleOptions = [
+      `${focusPrefix}ABC dos Animais Brasileiros: Capivara, Onça, Tucano e Jacaré`,
+      `Alfabeto dos Animais de A a Z para Crianças (${durationText})`,
+      `${focusPrefix}Aprenda o ABC com Bichinhos Brasileiros | Vídeo Infantil`,
+    ];
+  } else if (orderMode === 'abc_cantado') {
+    titleOptions = [
+      `${focusPrefix}ABC Cantado de A a Z com Letrinhas Animadas (${durationText})`,
+      `Música do Alfabeto Infantil · Cante o ABC Completo com A Gente`,
+      `${focusPrefix}Alfabeto Musical para Bebês e Crianças | YouTube Kids`,
+    ];
+  } else if (orderMode === 'qual_letra') {
+    titleOptions = [
+      `${focusPrefix}Qual é a Letra? Jogo Educativo do Alfabeto A–Z para Crianças`,
+      `Adivinhe a Letra de ${rangeLabel}! Quiz Infantil Interativo`,
+      `${focusPrefix}Desafio das Letras: Descubra Qual Letra Aparece`,
+    ];
+  } else if (orderMode === 'soletrando') {
+    titleOptions = [
+      `${focusPrefix}Soletrando Palavras de A a Z para Crianças (${durationText})`,
+      `Aprenda a Soletrar Letra por Letra · Alfabetização Divertida`,
+      `${focusPrefix}Soletrando Animais e Objetos do ABC Infantil`,
+    ];
+  } else if (goal === 'educativo') {
     titleOptions = [
       `${focusPrefix}Aprenda o Alfabeto de ${rangeLabel} com Letrinhas Divertidas (${uniqueLetters.length} Letras)`,
       `${focusPrefix}ABC Infantil: Letras de ${rangeLabel} com Olhos e Boca | Vídeo Educativo`,
@@ -75,21 +111,21 @@ export function generateYoutubeSeoPackage(
     const tc = formatTimecode(cursor);
     cursor += sc.durationSec;
     const def = LETTERS[sc.letter.letter];
+    const word = sc.word || def.exemplo;
     const sName = STYLES.find((s) => s.id === sc.letter.style)?.n ?? sc.letter.style;
-    return `${tc} - ${def.id} de ${def.exemplo} · ${sc.letter.paletteName} (${sName})`;
+    return `${tc} - ${def.id} de ${word} · ${sc.letter.paletteName} (${sName})`;
   });
 
-  const hashtags = [
-    '#AlfabetoInfantil',
-    '#DeAaZ',
-    '#AprenderAsLetras',
-    '#ABCInfantil',
-    '#YouTubeKids',
-  ];
+  const hashtags =
+    orderMode === 'so_vogais'
+      ? ['#Vogais', '#AEIOU', '#AlfabetizacaoInfantil', '#AprenderAsVogais', '#YouTubeKids']
+      : orderMode === 'abc_animais'
+        ? ['#ABCDosAnimais', '#AnimaisBrasileiros', '#Capivara', '#AlfabetoInfantil', '#YouTubeKids']
+        : ['#AlfabetoInfantil', '#DeAaZ', '#AprenderAsLetras', '#ABCInfantil', '#YouTubeKids'];
 
   const introByGoal: Record<SeoGoal, string> = {
     educativo:
-      'Vídeo educativo infantil em Full HD (1920×1080) criado para ensinar todas as letras do alfabeto de A a Z com personagens expressivos e palavras do dia a dia.',
+      'Vídeo educativo infantil em Full HD (1920×1080) criado para ensinar todas as letras do alfabeto de A a Z com personagens expressivos e palavras ilustradas.',
     cores:
       'Desenho animado em 1920×1080 para crianças aprenderem as letras de A a Z, cores vibrantes e texturas artesanais com música suave.',
     sons:
@@ -98,11 +134,22 @@ export function generateYoutubeSeoPackage(
       'Sequência tranquila em Full HD com letras artesanais de A a Z e trilha musical suave para momentos de aprendizado calmo.',
   };
 
+  const modeExtraTags: Record<SequenceOrderMode, string[]> = {
+    az: ['alfabeto de a a z', 'aprender o alfabeto'],
+    aleatorio: ['alfabeto divertido', 'letras animadas'],
+    soletrando: ['soletrando infantil', 'soletrar palavras', 'leitura inicial'],
+    qual_letra: ['qual e a letra', 'quiz infantil letras', 'adivinhe a letra'],
+    so_vogais: ['vogais para criancas', 'aprender as vogais a e i o u', 'video das vogais'],
+    abc_cantado: ['abc cantado', 'musica do alfabeto', 'alfabeto musical'],
+    abc_animais: ['abc dos animais', 'animais brasileiros', 'capivara', 'tucano', 'lobo guara', 'onca'],
+  };
+
   const description = [
     introByGoal[goal],
     focus ? `Tema principal: ${focus}.` : '',
     '',
     `Letras neste vídeo (${uniqueLetters.length}): ${uniqueLetters.join(', ')}.`,
+    `Palavras ilustradas: ${featuredWords.slice(0, 12).join(', ')}.`,
     `Estilos visuais: ${uniqueStyles.join(', ')}.`,
     '',
     'Capítulos do alfabeto:',
@@ -115,14 +162,12 @@ export function generateYoutubeSeoPackage(
 
   const rawTags = [
     focus,
-    'alfabeto de a a z',
-    'aprender o alfabeto',
+    ...modeExtraTags[orderMode],
     'letras para crianças',
     'abc infantil',
     'desenho educativo infantil',
     'vídeo para bebês',
     'alfabetização infantil',
-    'música do alfabeto',
     'letras com rostinho',
     ...uniqueStyles.map((s) => `alfabeto ${s.toLowerCase()}`),
     'aprender cores e letras',

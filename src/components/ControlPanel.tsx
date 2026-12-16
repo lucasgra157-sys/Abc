@@ -55,7 +55,21 @@ const BACKDROPS: { id: BackdropTheme; label: string }[] = [
 const ORDER_MODES: { id: SequenceOrderMode; label: string }[] = [
   { id: 'az', label: 'Ordem A → Z' },
   { id: 'aleatorio', label: 'Aleatória' },
+  { id: 'soletrando', label: 'Soletrando' },
+  { id: 'qual_letra', label: 'Qual é a letra?' },
+  { id: 'so_vogais', label: 'Só vogais' },
+  { id: 'abc_cantado', label: 'ABC cantado' },
+  { id: 'abc_animais', label: 'ABC dos animais' },
 ];
+
+const MODE_DESCRIPTIONS: Record<Exclude<SequenceOrderMode, 'aleatorio'>, string> = {
+  az: 'Percorre todas as letras selecionadas na ordem alfabética (A até Z).',
+  soletrando: 'Soletra a palavra de cada letra passo a passo com bloquinhos animados.',
+  qual_letra: 'Mostra o enigma "?" com pista visual antes de revelar a letra surpresa.',
+  so_vogais: 'Foco especial nas 5 vogais (A, E, I, O, U) para alfabetização inicial.',
+  abc_cantado: 'Letras cantando com barra musical A–Z no topo e notas musicais extras.',
+  abc_animais: 'Prioriza bichos brasileiros e animais incríveis como Capivara, Onça, Tucano e Quati.',
+};
 
 export const ControlPanel = memo(function ControlPanel({
   settings,
@@ -112,7 +126,7 @@ export const ControlPanel = memo(function ControlPanel({
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           {ORDER_MODES.map((mode) => {
             const active = settings.orderMode === mode.id;
             return (
@@ -121,7 +135,7 @@ export const ControlPanel = memo(function ControlPanel({
                 type="button"
                 onClick={() => onChangeSettings({ orderMode: mode.id })}
                 aria-pressed={active}
-                className={`cursor-pointer whitespace-nowrap rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
+                className={`cursor-pointer whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                   active
                     ? 'border-[#2c7a73] bg-[#2c7a73] text-white'
                     : 'border-[#d6dcd4] bg-[#f8faf7] text-[#1d2421] hover:bg-[#eef1ec]'
@@ -183,12 +197,10 @@ export const ControlPanel = memo(function ControlPanel({
           </>
         ) : (
           <p className="rounded-lg border border-[#e3e7e0] bg-[#f8faf7] px-3 py-2 text-xs text-[#56645e]">
-            O vídeo percorre todas as{' '}
+            {MODE_DESCRIPTIONS[settings.orderMode]}{' '}
             <span className="font-semibold text-[#1d2421]">
-              {settings.enabledLetters.length} letras selecionadas
-            </span>{' '}
-            na ordem alfabética ({settings.enabledLetters[0]} até{' '}
-            {settings.enabledLetters[settings.enabledLetters.length - 1]}).
+              ({settings.enabledLetters.length} letras)
+            </span>
           </p>
         )}
       </div>
@@ -498,9 +510,9 @@ export const ControlPanel = memo(function ControlPanel({
       >
         <Shuffle className="h-4 w-4" aria-hidden="true" />
         <span>
-          {settings.orderMode === 'az'
-            ? 'Sortear estilos e cores (A–Z)'
-            : 'Gerar nova sequência aleatória'}
+          {settings.orderMode === 'aleatorio'
+            ? 'Gerar nova sequência aleatória'
+            : 'Sortear estilos, cores e palavras'}
         </span>
       </button>
     </aside>

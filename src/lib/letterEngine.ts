@@ -5,6 +5,7 @@ import type {
   LetterPalette,
   LetterStyleId,
   OrnamentId,
+  WordOption,
 } from '../types/studio';
 
 const h2r = (h: string): [number, number, number] => {
@@ -327,6 +328,154 @@ export const LETTERS: Record<LetterId, LetterModelDef> = {
 
 export const LETTER_IDS = Object.keys(LETTERS) as LetterId[];
 
+export const WORD_BANK: Record<LetterId, [WordOption, WordOption, WordOption]> = {
+  A: [
+    { word: 'Arara', isAnimal: true, isBrazilianAnimal: true },
+    { word: 'Abelha', isAnimal: true },
+    { word: 'Avião' },
+  ],
+  B: [
+    { word: 'Boto', isAnimal: true, isBrazilianAnimal: true },
+    { word: 'Borboleta', isAnimal: true },
+    { word: 'Bola' },
+  ],
+  C: [
+    { word: 'Capivara', isAnimal: true, isBrazilianAnimal: true },
+    { word: 'Cachorro', isAnimal: true },
+    { word: 'Casa' },
+  ],
+  D: [
+    { word: 'Dinossauro', isAnimal: true },
+    { word: 'Dromedário', isAnimal: true },
+    { word: 'Dado' },
+  ],
+  E: [
+    { word: 'Ema', isAnimal: true, isBrazilianAnimal: true },
+    { word: 'Elefante', isAnimal: true },
+    { word: 'Estrela' },
+  ],
+  F: [
+    { word: 'Flamingo', isAnimal: true },
+    { word: 'Formiga', isAnimal: true },
+    { word: 'Flor' },
+  ],
+  G: [
+    { word: 'Gavião', isAnimal: true, isBrazilianAnimal: true },
+    { word: 'Gato', isAnimal: true },
+    { word: 'Girassol' },
+  ],
+  H: [
+    { word: 'Harpia', isAnimal: true, isBrazilianAnimal: true },
+    { word: 'Hipopótamo', isAnimal: true },
+    { word: 'Helicóptero' },
+  ],
+  I: [
+    { word: 'Irara', isAnimal: true, isBrazilianAnimal: true },
+    { word: 'Iguana', isAnimal: true },
+    { word: 'Ilha' },
+  ],
+  J: [
+    { word: 'Jacaré', isAnimal: true, isBrazilianAnimal: true },
+    { word: 'Jabuti', isAnimal: true, isBrazilianAnimal: true },
+    { word: 'Joaninha', isAnimal: true },
+  ],
+  K: [
+    { word: 'Kiwi', isAnimal: true },
+    { word: 'Koala', isAnimal: true },
+    { word: 'Kombi' },
+  ],
+  L: [
+    { word: 'Lobo-guará', isAnimal: true, isBrazilianAnimal: true },
+    { word: 'Leão', isAnimal: true },
+    { word: 'Lua' },
+  ],
+  M: [
+    { word: 'Mico-leão', isAnimal: true, isBrazilianAnimal: true },
+    { word: 'Macaco', isAnimal: true },
+    { word: 'Morango' },
+  ],
+  N: [
+    { word: 'Nambu', isAnimal: true, isBrazilianAnimal: true },
+    { word: 'Narval', isAnimal: true },
+    { word: 'Navio' },
+  ],
+  O: [
+    { word: 'Onça', isAnimal: true, isBrazilianAnimal: true },
+    { word: 'Ovelha', isAnimal: true },
+    { word: 'Ovo' },
+  ],
+  P: [
+    { word: 'Papagaio', isAnimal: true, isBrazilianAnimal: true },
+    { word: 'Pato', isAnimal: true },
+    { word: 'Pipoca' },
+  ],
+  Q: [
+    { word: 'Quati', isAnimal: true, isBrazilianAnimal: true },
+    { word: 'Quero-quero', isAnimal: true, isBrazilianAnimal: true },
+    { word: 'Queijo' },
+  ],
+  R: [
+    { word: 'Raposa', isAnimal: true },
+    { word: 'Rato', isAnimal: true },
+    { word: 'Robô' },
+  ],
+  S: [
+    { word: 'Sagui', isAnimal: true, isBrazilianAnimal: true },
+    { word: 'Sapo', isAnimal: true },
+    { word: 'Sol' },
+  ],
+  T: [
+    { word: 'Tucano', isAnimal: true, isBrazilianAnimal: true },
+    { word: 'Tartaruga', isAnimal: true },
+    { word: 'Trem' },
+  ],
+  U: [
+    { word: 'Uirapuru', isAnimal: true, isBrazilianAnimal: true },
+    { word: 'Urso', isAnimal: true },
+    { word: 'Uva' },
+  ],
+  V: [
+    { word: 'Vaca', isAnimal: true },
+    { word: 'Vaga-lume', isAnimal: true },
+    { word: 'Violão' },
+  ],
+  W: [
+    { word: 'Wombat', isAnimal: true },
+    { word: 'Wallaby', isAnimal: true },
+    { word: 'Waffle' },
+  ],
+  X: [
+    { word: 'Xexéu', isAnimal: true, isBrazilianAnimal: true },
+    { word: 'Xaréu', isAnimal: true, isBrazilianAnimal: true },
+    { word: 'Xícara' },
+  ],
+  Y: [
+    { word: 'Yak', isAnimal: true },
+    { word: 'Yoyo' },
+    { word: 'Yoga' },
+  ],
+  Z: [
+    { word: 'Zebra', isAnimal: true },
+    { word: 'Zangão', isAnimal: true },
+    { word: 'Zíper' },
+  ],
+};
+
+export function getWordOptions(letterId: LetterId): [WordOption, WordOption, WordOption] {
+  return WORD_BANK[letterId];
+}
+
+export function pickWordForLetter(letterId: LetterId, preferAnimal = false): string {
+  const options = WORD_BANK[letterId];
+  if (preferAnimal) {
+    const brazilian = options.find((w) => w.isBrazilianAnimal);
+    if (brazilian) return brazilian.word;
+    const animal = options.find((w) => w.isAnimal);
+    if (animal) return animal.word;
+  }
+  return options[Math.floor(Math.random() * options.length)].word;
+}
+
 export const PALS: LetterPalette[] = [
   { n: 'Morango', body: '#e64942', accent: '#ff7d75', shadow: '#b52a24', cheek: '#ffb3c1', mouth: '#691218' },
   { n: 'Céu Azul', body: '#3b82f6', accent: '#7bb5ff', shadow: '#1d4ed8', cheek: '#fda4af', mouth: '#172554' },
@@ -413,6 +562,16 @@ export const STYLES: { id: LetterStyleId; n: string }[] = [
   { id: 'washitape', n: 'Washi tape' },
   { id: 'pelicula_bolhas', n: 'Bolhas de sabão' },
   { id: 'folha_outono', n: 'Folhagem' },
+  { id: 'croche', n: 'Crochê' },
+  { id: 'kirigami', n: 'Kirigami' },
+  { id: 'natal', n: 'Natal' },
+  { id: 'massinha_3d', n: 'Massinha 3D' },
+  { id: 'madeira_marchetaria', n: 'Madeira marchetaria' },
+  { id: 'graffiti_urbano', n: 'Graffiti 3D' },
+  { id: 'boia_verao', n: 'Boia de verão' },
+  { id: 'veludo', n: 'Veludo' },
+  { id: 'areia_praia', n: 'Areia da praia' },
+  { id: 'patchwork', n: 'Patchwork' },
 ];
 
 export const ORNS: { id: OrnamentId; n: string }[] = [
@@ -504,7 +663,10 @@ function buildFaceSVG(
     style === 'chocolate' ||
     style === 'galaxia' ||
     style === 'aquario' ||
-    style === 'melancia';
+    style === 'melancia' ||
+    style === 'natal' ||
+    style === 'graffiti_urbano' ||
+    style === 'veludo';
 
   const drawOpenEye = (cx: number, cy: number, lookY = 0) => {
     const pr = er * (style === 'kawaii' ? 0.64 : 0.56);
@@ -1438,6 +1600,127 @@ export function buildLetterSVG(
     art += orn('#fffbeb', true);
     if (bg) {
       back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#fef9ee"/>`;
+    }
+  } else if (style === 'croche') {
+    const yarnLight = mixColor(c.accent, '#ffffff', 0.42);
+    const yarnDark = mixColor(c.shadow, '#000000', 0.18);
+    defs += `<pattern id="${id}-cro" width="22" height="18" patternUnits="userSpaceOnUse"><rect width="22" height="18" fill="${c.body}"/><path d="M0,9 Q5.5,2 11,9 Q16.5,16 22,9" fill="none" stroke="${yarnLight}" stroke-width="3.2" stroke-linecap="round"/><path d="M0,9 Q5.5,16 11,9 Q16.5,2 22,9" fill="none" stroke="${yarnDark}" stroke-width="1.8" stroke-linecap="round" opacity="0.6"/></pattern>`;
+    defs += texF(id + '-crof', { f: 1.3, ss: 1.05, disp: 1.2, dx: 1.2, dy: 2.4, sd: 1.2, op: 0.28, seed: 11 });
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-cro)" filter="url(#${id}-crof)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${yarnLight}" stroke-width="4.2" stroke-dasharray="3.5 4.5" stroke-linecap="round"/>`;
+    art += orn('#fffbeb', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#faf5eb"/>`;
+    }
+  } else if (style === 'kirigami') {
+    const kLight = mixColor(c.body, '#ffffff', 0.34);
+    const kMid = c.body;
+    const kShade = mixColor(c.shadow, '#1e293b', 0.15);
+    defs += `<pattern id="${id}-kiri" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="${kMid}"/><polygon points="20,4 28,20 20,36 12,20" fill="#ffffff" opacity="0.28"/><polygon points="4,20 20,12 36,20 20,28" fill="${kLight}" opacity="0.35"/></pattern>`;
+    defs += `<filter id="${id}-kirif" x="-12%" y="-12%" width="124%" height="124%"><feDropShadow dx="3" dy="4" stdDeviation="2.5" flood-color="#1e293b" flood-opacity="0.28"/></filter>`;
+    art += `<g filter="url(#${id}-kirif)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-kiri)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><polygon points="120,0 250,0 250,210 120,210" fill="${kShade}" opacity="0.18"/><line x1="120" y1="0" x2="120" y2="210" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 4"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#ffffff" stroke-width="3.0" stroke-linejoin="round"/>`;
+    art += `</g>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#f1f5f9"/>`;
+    }
+  } else if (style === 'natal') {
+    defs += `<pattern id="${id}-xmas" width="32" height="32" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="16" height="32" fill="#dc2626"/><rect x="16" y="0" width="8" height="32" fill="#15803d"/><rect x="24" y="0" width="8" height="32" fill="#ffffff"/></pattern>`;
+    defs += `<filter id="${id}-xmasf" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="1.5" dy="3.5" stdDeviation="2.4" flood-color="#064e3b" flood-opacity="0.34"/></filter>`;
+    art += `<g filter="url(#${id}-xmasf)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-xmas)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="M0,0 L256,0 L256,48 Q192,62 128,46 Q64,62 0,48 Z" fill="#ffffff" opacity="0.92"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#facc15" stroke-width="3.8" stroke-linejoin="round"/>`;
+    art += `</g>`;
+    // Holly berries ornament
+    art += `<g transform="translate(${ox},${oy})"><ellipse cx="-8" cy="0" rx="7" ry="3.5" transform="rotate(-25 -8 0)" fill="#16a34a"/><ellipse cx="8" cy="0" rx="7" ry="3.5" transform="rotate(25 8 0)" fill="#16a34a"/><circle cx="0" cy="2" r="3.4" fill="#ef4444"/><circle cx="-4" cy="-2" r="3.0" fill="#dc2626"/><circle cx="4" cy="-2" r="3.0" fill="#dc2626"/></g>`;
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#ecfdf5"/>`;
+    }
+  } else if (style === 'massinha_3d') {
+    const clayTop = mixColor(c.accent, '#ffffff', 0.48);
+    const clayBot = mixColor(c.shadow, '#111827', 0.16);
+    defs += `<linearGradient id="${id}-clay3" x1="15%" y1="0%" x2="85%" y2="100%"><stop offset="0%" stop-color="${clayTop}"/><stop offset="48%" stop-color="${c.body}"/><stop offset="100%" stop-color="${clayBot}"/></linearGradient>`;
+    defs += `<filter id="${id}-clay3f" x="-12%" y="-12%" width="124%" height="124%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5" result="blur"/><feSpecularLighting in="blur" surfaceScale="5" specularConstant="0.7" specularExponent="22" lighting-color="#ffffff" result="spec"><fePointLight x="70" y="30" z="140"/></feSpecularLighting><feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn"/><feComposite in="SourceGraphic" in2="specIn" operator="arithmetic" k1="0" k2="1" k3="0.65" k4="0" result="lit"/><feDropShadow in="lit" dx="2" dy="4.5" stdDeviation="2.4" flood-color="#1e293b" flood-opacity="0.3"/></filter>`;
+    art += `<g filter="url(#${id}-clay3f)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-clay3)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.accentBand}" fill="${c.accent}" fill-opacity="0.38"/><path d="${m.path}"${fillRule} fill="none" stroke="#ffffff" stroke-width="8" opacity="0.45" transform="translate(-3,-4)"/></g>`;
+    art += `</g>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="${mixColor(c.body, '#ffffff', 0.88)}"/>`;
+    }
+  } else if (style === 'madeira_marchetaria') {
+    const w1 = mixColor('#d99b52', c.body, 0.18);
+    const w2 = mixColor('#a86531', c.shadow, 0.22);
+    const w3 = '#f0c68c';
+    defs += `<pattern id="${id}-marq" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="${w1}"/><rect x="22" y="0" width="22" height="22" fill="${w2}"/><rect x="0" y="22" width="22" height="22" fill="${w3}"/><rect x="22" y="22" width="22" height="22" fill="${w1}"/><line x1="0" y1="22" x2="44" y2="22" stroke="#6b3e1b" stroke-width="1.4"/><line x1="22" y1="0" x2="22" y2="44" stroke="#6b3e1b" stroke-width="1.4"/><path d="M2,8 Q11,5 20,8 M24,33 Q33,30 42,33" fill="none" stroke="#5c3415" stroke-width="1" opacity="0.45"/></pattern>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-marq)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#5c3415" stroke-width="3.6" stroke-linejoin="round"/>`;
+    art += orn('#fef3c7', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#f5ede0"/>`;
+    }
+  } else if (style === 'graffiti_urbano') {
+    defs += `<linearGradient id="${id}-graf" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${c.accent}"/><stop offset="50%" stop-color="${c.body}"/><stop offset="100%" stop-color="#a855f7"/></linearGradient>`;
+    defs += `<pattern id="${id}-gdot" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.8" fill="#fef08a" opacity="0.5"/><circle cx="12" cy="12" r="1.5" fill="#22d3ee" opacity="0.5"/></pattern>`;
+    art += `<g transform="translate(5,5)"><path d="${m.path}"${fillRule} fill="#111827"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-graf)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-gdot)" clip-path="url(#${id}-c)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linejoin="round"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#111827" stroke-width="2.6" stroke-linejoin="round"/>`;
+    // Spray paint drips
+    art += `<path d="M84,174 L84,192 M116,175 L116,196 M160,174 L160,188" stroke="${c.body}" stroke-width="4.5" stroke-linecap="round"/>`;
+    art += orn('#fef08a', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#1e293b"/>`;
+    }
+  } else if (style === 'boia_verao') {
+    defs += `<pattern id="${id}-boia" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><rect width="20" height="40" fill="${c.body}"/><rect x="20" y="0" width="20" height="40" fill="#ffffff"/></pattern>`;
+    defs += `<filter id="${id}-boiaf" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="2" dy="4" stdDeviation="2.5" flood-color="#0284c7" flood-opacity="0.3"/></filter>`;
+    art += `<g filter="url(#${id}-boiaf)">`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-boia)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.path}"${fillRule} fill="none" stroke="#ffffff" stroke-width="11" opacity="0.62" transform="translate(-4,-5)"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${mixColor(c.shadow, '#0369a1', 0.3)}" stroke-width="2.8" stroke-linejoin="round"/>`;
+    art += `</g>`;
+    art += orn('#fde047', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#bae6fd"/>`;
+    }
+  } else if (style === 'veludo') {
+    const velDeep = mixColor(c.shadow, '#111827', 0.35);
+    const velHi = mixColor(c.accent, '#ffffff', 0.25);
+    defs += `<linearGradient id="${id}-vel" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${velHi}"/><stop offset="45%" stop-color="${c.body}"/><stop offset="100%" stop-color="${velDeep}"/></linearGradient>`;
+    defs += texF(id + '-velt', { f: 1.6, ss: 1.35, disp: 0.5, dx: 1.5, dy: 2.8, sd: 1.6, op: 0.35, seed: 22 });
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-vel)" filter="url(#${id}-velt)"/>`;
+    art += `<g clip-path="url(#${id}-c)"><path d="${m.accentBand}" fill="${velDeep}" fill-opacity="0.28"/></g>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="${mixColor(c.accent, '#fef08a', 0.4)}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    art += orn('#fef3c7', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#f3eef5"/>`;
+    }
+  } else if (style === 'areia_praia') {
+    defs += `<pattern id="${id}-sand" width="32" height="32" patternUnits="userSpaceOnUse"><rect width="32" height="32" fill="#f5d59c"/><circle cx="6" cy="7" r="1.1" fill="#c7954b" opacity="0.65"/><circle cx="18" cy="11" r="1.3" fill="#fff7ed" opacity="0.8"/><circle cx="27" cy="21" r="1.1" fill="#b47a32" opacity="0.6"/><circle cx="11" cy="25" r="1.4" fill="#d97706" opacity="0.4"/><circle cx="24" cy="6" r="2.2" fill="#fb7185" opacity="0.65"/></pattern>`;
+    defs += texF(id + '-sandf', { f: 1.45, ss: 0.9, disp: 1.3, dx: 1.5, dy: 2.8, sd: 1.4, op: 0.25, seed: 13 });
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-sand)" filter="url(#${id}-sandf)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#c28e46" stroke-width="3.0" stroke-linejoin="round"/>`;
+    art += orn('#f43f5e', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#e0f2fe"/>`;
+    }
+  } else if (style === 'patchwork') {
+    const p1 = c.body;
+    const p2 = mixColor(c.accent, '#fde047', 0.35);
+    const p3 = mixColor(c.shadow, '#38bdf8', 0.4);
+    defs += `<pattern id="${id}-pw" width="48" height="48" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="${p1}"/><circle cx="12" cy="12" r="3" fill="#ffffff" opacity="0.55"/><rect x="24" y="0" width="24" height="24" fill="${p2}"/><line x1="24" y1="8" x2="48" y2="8" stroke="#ffffff" stroke-width="2" opacity="0.55"/><line x1="24" y1="16" x2="48" y2="16" stroke="#ffffff" stroke-width="2" opacity="0.55"/><rect x="0" y="24" width="24" height="24" fill="${p3}"/><rect x="6" y="30" width="12" height="12" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.5"/><rect x="24" y="24" width="24" height="24" fill="${p1}"/><path d="M24,24 L48,48 M48,24 L24,48" stroke="#ffffff" stroke-width="1.5" opacity="0.4"/><path d="M0,24 L48,24 M24,0 L24,48" stroke="#1e293b" stroke-width="1.6" stroke-dasharray="3 2.5"/></pattern>`;
+    art += `<path d="${m.path}"${fillRule} fill="url(#${id}-pw)"/>`;
+    art += `<path d="${m.path}"${fillRule} fill="none" stroke="#fffdf7" stroke-width="3.2" stroke-dasharray="5 3" stroke-linecap="round"/>`;
+    art += orn('#ffffff', true);
+    if (bg) {
+      back = `<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" fill="#f4f1ea"/>`;
     }
   } else {
     // Vector flat / sample mode for ponto-cruz & pixel art

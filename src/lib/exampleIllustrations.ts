@@ -1,3 +1,4 @@
+import { drawExtraWordIllustration } from './extraWordIllustrations';
 import type { LetterId } from '../types/studio';
 
 export function drawWordIllustration(
@@ -6,7 +7,8 @@ export function drawWordIllustration(
   cx: number,
   cy: number,
   radius: number,
-  t: number
+  t: number,
+  word?: string
 ) {
   ctx.save();
   ctx.translate(cx, cy);
@@ -16,6 +18,11 @@ export function drawWordIllustration(
   ctx.lineCap = 'round';
 
   const ink = '#1e2623';
+
+  if (word && drawExtraWordIllustration(ctx, word, t, ink)) {
+    ctx.restore();
+    return;
+  }
 
   switch (letter) {
     case 'A': {

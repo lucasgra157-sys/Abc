@@ -3,6 +3,7 @@ import {
   LETTERS,
   STYLES,
   VB,
+  WORD_BANK,
   getCachedLetterCanvas,
   mixColor,
   renderLetterToCanvas,
@@ -33,9 +34,14 @@ export const IDLE_ANIMS: { id: IdleAnimId; label: string }[] = [
   { id: 'rede', label: 'Balanço de rede' },
   { id: 'flutuacao', label: 'Flutuação' },
   { id: 'olhinhos', label: 'Olhinhos que seguem' },
-  { id: 'piscadinha', label: 'Piscadinha' },
+  { id: 'piscadinha', label: 'Olhinhos piscando' },
   { id: 'brilho', label: 'Brilho que passa' },
-  { id: 'gelatina', label: 'Ondulação gelatinosa' },
+  { id: 'gelatina', label: 'Gelatina tremendo' },
+  { id: 'pulo_continuo', label: 'Letra pulando com squash' },
+  { id: 'confete_letras', label: 'Confete de letrinhas' },
+  { id: 'danca_musical', label: 'Dança musical' },
+  { id: 'giro_alegre', label: 'Giro alegre' },
+  { id: 'soletrando_letras', label: 'Palavra soletrada letra por letra' },
 ];
 
 export const EXIT_ANIMS: { id: ExitAnimId; label: string }[] = [
@@ -709,14 +715,16 @@ function drawMusicNotes(
   cx: number,
   cy: number,
   localTime: number,
-  color: string
+  color: string,
+  count = 3
 ) {
   ctx.save();
-  for (let i = 0; i < 3; i++) {
-    const phase = (localTime * 0.7 + i * 0.33) % 1;
-    const x = cx + 195 + i * 44 + Math.sin(phase * Math.PI * 2) * 16;
-    const y = cy - 85 - phase * 115;
-    const alpha = Math.sin(phase * Math.PI) * 0.85;
+  for (let i = 0; i < count; i++) {
+    const phase = (localTime * 0.72 + i * (1 / count)) % 1;
+    const side = i % 2 === 0 ? 1 : -1;
+    const x = cx + side * (185 + i * 32) + Math.sin(phase * Math.PI * 2 + i) * 18;
+    const y = cy - 75 - phase * 135;
+    const alpha = Math.sin(phase * Math.PI) * 0.88;
     ctx.fillStyle = color;
     ctx.globalAlpha = Math.max(0, alpha);
     ctx.beginPath();
@@ -725,6 +733,245 @@ function drawMusicNotes(
     ctx.fillRect(x + 7, y - 32, 3.8, 32);
     ctx.fillRect(x + 7, y - 32, 15, 6.5);
   }
+  ctx.restore();
+}
+
+function drawMiniLetterConfetti(
+  ctx: CanvasRenderingContext2D,
+  scene: SceneItem,
+  localTime: number,
+  isDarkScene: boolean
+) {
+  const letters = ['A', 'E', 'I', 'O', 'U', scene.letter.letter, 'B', 'C', '★'];
+  const colors = isDarkScene
+    ? ['#fde047', '#38bdf8', '#f472b6', '#4ade80', scene.letter.accent]
+    : [scene.letter.body, scene.letter.accent, '#f59e0b', '#10b981', '#ec4899'];
+
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let i = 0; i < 18; i++) {
+    const speed = 110 + (i % 5) * 38;
+    const xBase = ((i * 113 + 70) % (VIDEO_WIDTH - 140)) + 70;
+    const x = xBase + Math.sin(localTime * 2.2 + i) * 34;
+    const y = ((localTime * speed + i * 95) % (VIDEO_HEIGHT + 120)) - 60;
+    const rot = localTime * (i % 2 === 0 ? 1.8 : -1.6) + i;
+    const size = 28 + (i % 3) * 10;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.globalAlpha = 0.72;
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.font = `700 ${size}px "Bricolage Grotesque", sans-serif`;
+    ctx.fillText(letters[i % letters.length], 0, 0);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawSpelledWord(
+  ctx: CanvasRenderingContext2D,
+  word: string,
+  progress: number,
+  cx: number,
+  cy: number,
+  bodyColor: string,
+  accentColor: string,
+  maxWidth = 580
+) {
+  const chars = Array.from(word);
+  if (!chars.length) return;
+  const totalChars = chars.length;
+  const revealedExact = clamp01(progress) * totalChars;
+  const tileGap = chars.length > 8 ? 6 : 10;
+  const tileSize = Math.min(54, Math.floor((maxWidth - tileGap * (totalChars - 1)) / totalChars));
+  const rowW = totalChars * tileSize + (totalChars - 1) * tileGap;
+  const startX = cx - rowW / 2;
+
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let i = 0; i < totalChars; i++) {
+    const ch = chars[i];
+    const appear = clamp01((revealedExact - i) * 1.4);
+    const isCurrent = Math.floor(revealedExact) === i && progress < 1;
+    const pop = appear > 0 ? easeOutBack(appear) * (isCurrent ? 1.14 : 1) : 0;
+    const tx = startX + i * (tileSize + tileGap) + tileSize / 2;
+
+    // Blank placeholder slot
+    ctx.fillStyle = 'rgba(29, 36, 33, 0.08)';
+    ctx.beginPath();
+    ctx.roundRect(tx - tileSize / 2, cy - tileSize / 2, tileSize, tileSize, 12);
+    ctx.fill();
+
+    if (appear > 0.02) {
+      ctx.save();
+      ctx.translate(tx, cy);
+      ctx.scale(pop, pop);
+      ctx.fillStyle = i === 0 ? bodyColor : isCurrent ? accentColor : '#1e2623';
+      ctx.beginPath();
+      ctx.roundRect(-tileSize / 2, -tileSize / 2, tileSize, tileSize, 12);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `700 ${Math.round(tileSize * 0.56)}px "Bricolage Grotesque", sans-serif`;
+      ctx.fillText(ch.toUpperCase(), 0, 2);
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+
+function drawMysteryLetterCard(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  scale: number,
+  localTime: number,
+  scene: SceneItem,
+  alpha: number
+) {
+  if (alpha <= 0.01) return;
+  const pulse = 1 + Math.sin(localTime * 5.2) * 0.045;
+  const wobble = Math.sin(localTime * 3.4) * 0.04;
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(cx, cy);
+  ctx.rotate(wobble);
+  ctx.scale(scale * pulse, scale * pulse);
+
+  const cardW = 360;
+  const cardH = 420;
+  ctx.fillStyle = '#fffdf6';
+  ctx.beginPath();
+  ctx.roundRect(-cardW / 2, -cardH / 2, cardW, cardH, 48);
+  ctx.fill();
+
+  ctx.strokeStyle = scene.letter.accent;
+  ctx.lineWidth = 10;
+  ctx.stroke();
+
+  ctx.strokeStyle = scene.letter.body;
+  ctx.setLineDash([16, 12]);
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.roundRect(-cardW / 2 + 18, -cardH / 2 + 18, cardW - 36, cardH - 36, 36);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = scene.letter.body;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 220px "Bricolage Grotesque", sans-serif';
+  ctx.fillText('?', 0, -24);
+
+  ctx.fillStyle = '#1e2623';
+  ctx.font = '700 32px "Bricolage Grotesque", sans-serif';
+  ctx.fillText('Qual é a letra?', 0, 148);
+  ctx.restore();
+}
+
+function drawModeHud(
+  ctx: CanvasRenderingContext2D,
+  scene: SceneItem,
+  settings: SequenceSettings,
+  localTime: number,
+  dur: number,
+  activeWord: string
+) {
+  const mode = settings.orderMode;
+  if (mode === 'az' || mode === 'aleatorio') return;
+
+  const fade = Math.min(clamp01(localTime / 0.25), clamp01((dur - localTime) / 0.25));
+  if (fade <= 0.01) return;
+
+  ctx.save();
+  ctx.globalAlpha = fade;
+
+  if (mode === 'so_vogais') {
+    const vowels = ['A', 'E', 'I', 'O', 'U'];
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.beginPath();
+    ctx.roundRect(68, 48, 344, 62, 16);
+    ctx.fill();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    vowels.forEach((v, i) => {
+      const vx = 108 + i * 66;
+      const isCur = scene.letter.letter === v;
+      if (isCur) {
+        ctx.fillStyle = scene.letter.body;
+        ctx.beginPath();
+        ctx.roundRect(vx - 22, 57, 44, 44, 11);
+        ctx.fill();
+      }
+      ctx.fillStyle = isCur ? '#ffffff' : '#56645e';
+      ctx.font = '700 28px "Bricolage Grotesque", sans-serif';
+      ctx.fillText(v, vx, 80);
+    });
+  } else if (mode === 'abc_cantado') {
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.beginPath();
+    ctx.roundRect(68, 48, 1080, 62, 16);
+    ctx.fill();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    alphabet.forEach((ch, i) => {
+      const ax = 96 + i * 40.5;
+      const isCur = scene.letter.letter === ch;
+      if (isCur) {
+        ctx.fillStyle = scene.letter.body;
+        ctx.beginPath();
+        ctx.roundRect(ax - 17, 56, 34, 46, 10);
+        ctx.fill();
+      }
+      ctx.fillStyle = isCur ? '#ffffff' : '#56645e';
+      ctx.font = isCur
+        ? '700 26px "Bricolage Grotesque", sans-serif'
+        : '600 20px "Bricolage Grotesque", sans-serif';
+      ctx.fillText(ch, ax, 80);
+    });
+  } else if (mode === 'abc_animais') {
+    const wordEntry = WORD_BANK[scene.letter.letter]?.find((w) => w.word === activeWord);
+    const label = wordEntry?.isBrazilianAnimal
+      ? 'ABC dos Animais · Fauna Brasileira'
+      : 'ABC dos Animais';
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.beginPath();
+    ctx.roundRect(68, 48, wordEntry?.isBrazilianAnimal ? 430 : 250, 56, 14);
+    ctx.fill();
+    ctx.fillStyle = '#1e2623';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 23px "Bricolage Grotesque", sans-serif';
+    ctx.fillText(label, 90, 77);
+  } else if (mode === 'qual_letra') {
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.beginPath();
+    ctx.roundRect(68, 48, 300, 56, 14);
+    ctx.fill();
+    ctx.fillStyle = '#1e2623';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 23px "Bricolage Grotesque", sans-serif';
+    ctx.fillText('Qual é a letra?', 90, 77);
+  } else if (mode === 'soletrando') {
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.beginPath();
+    ctx.roundRect(68, 48, 290, 56, 14);
+    ctx.fill();
+    ctx.fillStyle = '#1e2623';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 23px "Bricolage Grotesque", sans-serif';
+    ctx.fillText('Modo Soletrando', 90, 77);
+  }
+
   ctx.restore();
 }
 
@@ -775,10 +1022,13 @@ function drawExampleShowcase(
   scene: SceneItem,
   alpha: number,
   popScale: number,
-  localTime: number
+  localTime: number,
+  spellProgress?: number,
+  hideWordText = false
 ) {
   if (alpha <= 0.01 || popScale <= 0.05) return;
   const letterDef = LETTERS[scene.letter.letter];
+  const word = scene.word || letterDef.exemplo;
   const cardCx = 1235;
   const cardCy = 465;
   const cardW = 670;
@@ -816,39 +1066,57 @@ function drawExampleShowcase(
   ctx.roundRect(-cardW / 2 + 28, -cardH / 2 + 28, cardW - 56, 330, 28);
   ctx.fill();
 
-  // Animated custom illustration for this letter's word
-  drawWordIllustration(ctx, letterDef.id, 0, -76, 150, localTime);
+  // Animated custom illustration for this scene's active word
+  drawWordIllustration(ctx, letterDef.id, 0, -76, 150, localTime, word);
 
-  // Highlighted word typography (e.g. "Abelha" with highlighted initial letter)
-  const word = letterDef.exemplo;
-  const firstChar = word.charAt(0);
-  const restWord = word.slice(1);
+  if (hideWordText) {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#56645e';
+    ctx.font = '700 44px "Bricolage Grotesque", sans-serif';
+    ctx.fillText('Começa com qual letra?', 0, 182);
+  } else if (spellProgress !== undefined) {
+    drawSpelledWord(
+      ctx,
+      word,
+      spellProgress,
+      0,
+      182,
+      scene.letter.body,
+      scene.letter.accent,
+      cardW - 72
+    );
+  } else {
+    // Highlighted word typography
+    const firstChar = word.charAt(0);
+    const restWord = word.slice(1);
 
-  ctx.textBaseline = 'middle';
-  ctx.font = '700 84px "Bricolage Grotesque", sans-serif';
-  const firstW = ctx.measureText(firstChar).width;
-  ctx.font = '700 72px "Bricolage Grotesque", sans-serif';
-  const restW = ctx.measureText(restWord).width;
-  const totalW = firstW + restW;
-  const startX = -totalW / 2;
-  const wordY = 182;
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 84px "Bricolage Grotesque", sans-serif';
+    const firstW = ctx.measureText(firstChar).width;
+    ctx.font = '700 72px "Bricolage Grotesque", sans-serif';
+    const restW = ctx.measureText(restWord).width;
+    const totalW = firstW + restW;
+    const startX = -totalW / 2;
+    const wordY = 182;
 
-  ctx.textAlign = 'left';
-  ctx.font = '700 84px "Bricolage Grotesque", sans-serif';
-  ctx.fillStyle = scene.letter.body;
-  ctx.fillText(firstChar, startX, wordY - 3);
+    ctx.textAlign = 'left';
+    ctx.font = '700 84px "Bricolage Grotesque", sans-serif';
+    ctx.fillStyle = scene.letter.body;
+    ctx.fillText(firstChar, startX, wordY - 3);
 
-  ctx.strokeStyle = scene.letter.accent;
-  ctx.lineWidth = 7;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(startX + 2, wordY + 42);
-  ctx.lineTo(startX + firstW - 2, wordY + 42);
-  ctx.stroke();
+    ctx.strokeStyle = scene.letter.accent;
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(startX + 2, wordY + 42);
+    ctx.lineTo(startX + firstW - 2, wordY + 42);
+    ctx.stroke();
 
-  ctx.font = '700 72px "Bricolage Grotesque", sans-serif';
-  ctx.fillStyle = '#1e2623';
-  ctx.fillText(restWord, startX + firstW, wordY);
+    ctx.font = '700 72px "Bricolage Grotesque", sans-serif';
+    ctx.fillStyle = '#1e2623';
+    ctx.fillText(restWord, startX + firstW, wordY);
+  }
 
   ctx.restore();
 }
@@ -1375,6 +1643,8 @@ export function renderFrameToCanvas(
 
   const scene = scenes[sceneIndex];
   const dur = scene.durationSec;
+  const letterDef = LETTERS[scene.letter.letter];
+  const activeWord = scene.word || letterDef.exemplo;
 
   // 1. Animated Backdrop
   drawBackdrop(ctx, scene, elapsedSec);
@@ -1395,6 +1665,21 @@ export function renderFrameToCanvas(
   const exitId: ExitAnimId =
     settings.exitMode === 'auto' ? scene.exit : settings.exitMode;
 
+  const isQuizMode = settings.orderMode === 'qual_letra';
+  const quizRevealT = Math.min(dur * 0.48, Math.max(1.15, dur * 0.44));
+  const isQuizRevealed = !isQuizMode || localTime >= quizRevealT;
+  const quizRevealPop = isQuizMode
+    ? easeOutBack(clamp01((localTime - quizRevealT) / 0.42))
+    : 1;
+
+  const isSpellingActive =
+    settings.orderMode === 'soletrando' || idleId === 'soletrando_letras';
+  const spellStart = Math.max(enterDur * 0.72, dur * 0.38);
+  const spellEnd = Math.max(spellStart + 0.5, exitStart - 0.35);
+  const spellProgress = isSpellingActive
+    ? clamp01((localTime - spellStart) / (spellEnd - spellStart))
+    : undefined;
+
   let tx = VIDEO_WIDTH * 0.5;
   let ty = VIDEO_HEIGHT * 0.48 + scene.yOffset;
   let sx = scene.scaleFactor;
@@ -1409,20 +1694,26 @@ export function renderFrameToCanvas(
   let examplePop = 0;
   let focusMoveT = 0;
 
-  if (settings.focusChoreography && dur >= 2.2) {
+  if ((settings.focusChoreography || isQuizMode) && dur >= 2.0) {
     const namedStart = enterDur * 0.55;
-    const splitT = dur * 0.44;
+    const splitT = isQuizMode ? Math.min(dur * 0.22, enterDur * 0.85) : dur * 0.44;
     if (settings.showWordCards) {
-      namedGlow =
-        smoothstep(namedStart, namedStart + 0.22, localTime) *
-        (1 - smoothstep(splitT - 0.14, splitT + 0.14, localTime));
+      namedGlow = isQuizMode
+        ? smoothstep(quizRevealT, quizRevealT + 0.2, localTime) *
+          (1 - smoothstep(exitStart - 0.18, exitStart, localTime))
+        : smoothstep(namedStart, namedStart + 0.22, localTime) *
+          (1 - smoothstep(splitT - 0.14, splitT + 0.14, localTime));
 
       focusMoveT = easeInOutCubic(
-        clamp01((localTime - splitT) / Math.min(0.42, Math.max(0.24, (exitStart - splitT) * 0.35)))
+        clamp01(
+          (localTime - splitT) /
+            Math.min(0.42, Math.max(0.24, (exitStart - splitT) * 0.35))
+        )
       );
 
       const exIn = easeOutBack(clamp01((localTime - (splitT + 0.06)) / 0.38));
-      const exOut = 1 - easeInOutCubic(clamp01((localTime - (exitStart - 0.12)) / 0.28));
+      const exOut =
+        1 - easeInOutCubic(clamp01((localTime - (exitStart - 0.12)) / 0.28));
       exampleAlpha = clamp01(exIn) * clamp01(exOut);
       examplePop = clamp01(exIn);
 
@@ -1433,7 +1724,7 @@ export function renderFrameToCanvas(
       sy *= focusScale;
     } else {
       namedGlow =
-        smoothstep(namedStart, namedStart + 0.22, localTime) *
+        smoothstep(isQuizMode ? quizRevealT : namedStart, (isQuizMode ? quizRevealT : namedStart) + 0.22, localTime) *
         (1 - smoothstep(exitStart - 0.18, exitStart, localTime));
       const focusScale = 1 + namedGlow * 0.065;
       sx *= focusScale;
@@ -1490,7 +1781,7 @@ export function renderFrameToCanvas(
     }
   }
 
-  // Continuous Idle Animations
+  // Continuous Idle Animations (12 total)
   if (idleId === 'respiracao') {
     const breath = Math.sin(localTime * 2.5);
     sx *= 1 + breath * 0.028;
@@ -1511,6 +1802,40 @@ export function renderFrameToCanvas(
     sy *= 1 - jelly * 0.065;
     skewX = Math.cos(localTime * 5.2) * 0.055;
     ty -= Math.abs(Math.sin(localTime * 2.6)) * 12;
+  } else if (idleId === 'pulo_continuo') {
+    const phase = (localTime * 1.45) % 1;
+    const arc = Math.sin(phase * Math.PI);
+    const squash =
+      phase < 0.14
+        ? 1 - phase / 0.14
+        : phase > 0.86
+          ? (phase - 0.86) / 0.14
+          : 0;
+    ty -= arc * 88;
+    sx *= 1 + squash * 0.18 - arc * 0.07;
+    sy *= 1 - squash * 0.16 + arc * 0.08;
+  } else if (idleId === 'confete_letras') {
+    ty += Math.sin(localTime * 3.0) * 14;
+    rot += Math.sin(localTime * 2.2) * 0.045;
+  } else if (idleId === 'danca_musical') {
+    const beat = localTime * 4.4;
+    tx += Math.sin(beat * 0.5) * 26 * lerp(1, 0.5, focusMoveT);
+    ty -= Math.abs(Math.sin(beat)) * 24;
+    rot += Math.sin(beat * 0.5) * 0.09;
+    sx *= 1 + Math.cos(beat * 2) * 0.042;
+    sy *= 1 - Math.cos(beat * 2) * 0.042;
+  } else if (idleId === 'giro_alegre') {
+    const cyc = (localTime % 2.1) / 2.1;
+    if (cyc > 0.26 && cyc < 0.72) {
+      const sp = easeInOutCubic((cyc - 0.26) / 0.46);
+      rot += sp * Math.PI * 2;
+      ty -= Math.sin(sp * Math.PI) * 44;
+    } else {
+      ty += Math.sin(localTime * 2.4) * 8;
+    }
+  } else if (idleId === 'soletrando_letras') {
+    ty += Math.sin(localTime * 3.4) * 10;
+    rot += Math.sin(localTime * 1.9) * 0.03;
   } else {
     // olhinhos, piscadinha, brilho have a gentle lively bob
     ty += Math.sin(localTime * 2.3) * 8;
@@ -1553,19 +1878,39 @@ export function renderFrameToCanvas(
     scene.backdrop === 'aurora' ||
     scene.backdrop === 'synthwave';
 
+  // Floating mini letter confetti layer
+  if (idleId === 'confete_letras' && localTime > enterDur * 0.4 && exitProg < 0.7) {
+    drawMiniLetterConfetti(ctx, scene, localTime, isDarkScene);
+  }
+
   // Draw Named Spotlight Glow behind letter
-  if (namedGlow > 0.01) {
+  if (namedGlow > 0.01 && isQuizRevealed) {
     drawNamedSpotlight(ctx, tx, ty, namedGlow, localTime, scene.letter.accent);
   }
 
   // Draw Illustrated Example Showcase when letter shrinks to corner
-  if (exampleAlpha > 0.01) {
-    drawExampleShowcase(ctx, scene, exampleAlpha, examplePop, localTime);
+  if (exampleAlpha > 0.01 && settings.showWordCards) {
+    drawExampleShowcase(
+      ctx,
+      scene,
+      exampleAlpha,
+      examplePop,
+      localTime,
+      spellProgress,
+      isQuizMode && !isQuizRevealed
+    );
   }
 
   // Magic Door exit portal (drawn behind entering letter)
-  if (exitProg > 0 && exitId === 'portinha') {
-    drawMagicDoor(ctx, doorCenterX, doorCenterY, scene.scaleFactor * lerp(1, 0.72, focusMoveT), exitProg, scene);
+  if (exitProg > 0 && exitId === 'portinha' && isQuizRevealed) {
+    drawMagicDoor(
+      ctx,
+      doorCenterX,
+      doorCenterY,
+      scene.scaleFactor * lerp(1, 0.72, focusMoveT),
+      exitProg,
+      scene
+    );
   }
 
   // Ground shadow
@@ -1581,71 +1926,95 @@ export function renderFrameToCanvas(
   }
 
   // Melting ice cream puddle under letter
-  if (exitProg > 0 && exitId === 'sorvete') {
-    drawIceCreamPuddle(ctx, tx, ty, scene.scaleFactor * lerp(1, 0.56, focusMoveT), exitProg, scene);
+  if (exitProg > 0 && exitId === 'sorvete' && isQuizRevealed) {
+    drawIceCreamPuddle(
+      ctx,
+      tx,
+      ty,
+      scene.scaleFactor * lerp(1, 0.56, focusMoveT),
+      exitProg,
+      scene
+    );
   }
 
-  // Draw cached letter bitmap with all active effects
-  const bitmap =
-    bitmapMap.get(scene.id) ?? getCachedLetterCanvas(scene.letter, 760, false);
-  if (bitmap) {
-    const baseW = 680;
-    const baseH = (bitmap.height / bitmap.width) * baseW;
+  if (isQuizMode && !isQuizRevealed) {
+    drawMysteryLetterCard(ctx, tx, ty, sx, localTime, scene, alpha);
+  } else {
+    // Draw cached letter bitmap with all active effects
+    const bitmap =
+      bitmapMap.get(scene.id) ?? getCachedLetterCanvas(scene.letter, 760, false);
+    if (bitmap) {
+      const baseW = 680;
+      const baseH = (bitmap.height / bitmap.width) * baseW;
 
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.translate(tx, ty);
-    ctx.rotate(rot);
-    ctx.transform(sx, 0, skewX * sy, sy, 0, 0);
-
-    if (enterT < 1 && entranceId === 'desenho') {
-      drawHandDrawnEntrance(ctx, scene, bitmap, baseW, baseH, enterT, isDarkScene);
-    } else if (enterT < 1 && entranceId === 'montagem') {
-      drawAssemblyPieces(ctx, bitmap, baseW, baseH, enterT);
-    } else if (idleId === 'brilho') {
-      drawBitmapWithSheen(ctx, bitmap, baseW, baseH, localTime);
-    } else {
-      ctx.drawImage(bitmap, -baseW / 2, -baseH / 2, baseW, baseH);
-    }
-
-    // Origami fold line highlight while unfolding
-    if (enterT < 0.95 && entranceId === 'origami') {
       ctx.save();
-      ctx.globalAlpha *= (1 - enterT) * 0.55;
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 4;
-      ctx.setLineDash([12, 8]);
-      ctx.beginPath();
-      ctx.moveTo(-baseW * 0.42, 0);
-      ctx.lineTo(baseW * 0.42, 0);
-      ctx.moveTo(0, -baseH * 0.42);
-      ctx.lineTo(0, baseH * 0.42);
-      ctx.stroke();
+      ctx.globalAlpha = alpha;
+      ctx.translate(tx, ty);
+      ctx.rotate(rot);
+      ctx.transform(
+        sx * quizRevealPop,
+        0,
+        skewX * sy * quizRevealPop,
+        sy * quizRevealPop,
+        0,
+        0
+      );
+
+      if (!isQuizMode && enterT < 1 && entranceId === 'desenho') {
+        drawHandDrawnEntrance(ctx, scene, bitmap, baseW, baseH, enterT, isDarkScene);
+      } else if (!isQuizMode && enterT < 1 && entranceId === 'montagem') {
+        drawAssemblyPieces(ctx, bitmap, baseW, baseH, enterT);
+      } else if (idleId === 'brilho') {
+        drawBitmapWithSheen(ctx, bitmap, baseW, baseH, localTime);
+      } else {
+        ctx.drawImage(bitmap, -baseW / 2, -baseH / 2, baseW, baseH);
+      }
+
+      // Origami fold line highlight while unfolding
+      if (!isQuizMode && enterT < 0.95 && entranceId === 'origami') {
+        ctx.save();
+        ctx.globalAlpha *= (1 - enterT) * 0.55;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([12, 8]);
+        ctx.beginPath();
+        ctx.moveTo(-baseW * 0.42, 0);
+        ctx.lineTo(baseW * 0.42, 0);
+        ctx.moveTo(0, -baseH * 0.42);
+        ctx.lineTo(0, baseH * 0.42);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Dynamic eye animations (tracking / blinking)
+      if (
+        (idleId === 'olhinhos' || idleId === 'piscadinha') &&
+        enterT > 0.72 &&
+        exitProg < 0.75
+      ) {
+        drawDynamicEyesOverlay(
+          ctx,
+          scene,
+          baseW,
+          baseH,
+          idleId,
+          localTime,
+          exampleAlpha
+        );
+      }
+
       ctx.restore();
     }
+  }
 
-    // Dynamic eye animations (tracking / blinking)
-    if (
-      (idleId === 'olhinhos' || idleId === 'piscadinha') &&
-      enterT > 0.72 &&
-      exitProg < 0.75
-    ) {
-      drawDynamicEyesOverlay(
-        ctx,
-        scene,
-        baseW,
-        baseH,
-        idleId,
-        localTime,
-        exampleAlpha
-      );
-    }
-
-    ctx.restore();
+  // Quiz reveal star burst
+  if (isQuizMode && localTime >= quizRevealT && localTime < quizRevealT + 0.65) {
+    const burstProg = clamp01((localTime - quizRevealT) / 0.65);
+    drawStampStars(ctx, tx, ty, 0.35 + burstProg * 0.64, sx, scene);
   }
 
   // Carimbo burst stars
-  if (enterT < 1 && entranceId === 'carimbo') {
+  if (!isQuizMode && enterT < 1 && entranceId === 'carimbo') {
     drawStampStars(ctx, tx, ty, enterT, sx, scene);
   }
 
@@ -1656,11 +2025,20 @@ export function renderFrameToCanvas(
 
   // Exit stars burst dissolve
   if (exitProg > 0 && exitId === 'estrelas') {
-    drawExitStarsDissolve(ctx, tx, ty, scene.scaleFactor * lerp(1, 0.65, focusMoveT), exitProg, scene);
+    drawExitStarsDissolve(
+      ctx,
+      tx,
+      ty,
+      scene.scaleFactor * lerp(1, 0.65, focusMoveT),
+      exitProg,
+      scene
+    );
   }
 
   // Musical notes floating while singing/dancing
   if (localTime > enterDur * 0.7 && localTime < exitStart) {
+    const noteCount =
+      settings.orderMode === 'abc_cantado' || idleId === 'danca_musical' ? 5 : 3;
     drawMusicNotes(
       ctx,
       tx,
@@ -1668,13 +2046,37 @@ export function renderFrameToCanvas(
       localTime,
       isDarkScene
         ? mixColor(scene.letter.accent, '#ffffff', 0.45)
-        : mixColor(scene.letter.body, '#2c7a73', 0.3)
+        : mixColor(scene.letter.body, '#2c7a73', 0.3),
+      noteCount
     );
   }
 
+  // Standalone bottom spelling strip if showWordCards is enabled and focusChoreography is off
+  if (
+    settings.showWordCards &&
+    !settings.focusChoreography &&
+    spellProgress !== undefined &&
+    localTime > enterDur * 0.65 &&
+    exitProg < 0.65 &&
+    isQuizRevealed
+  ) {
+    drawSpelledWord(
+      ctx,
+      activeWord,
+      spellProgress,
+      VIDEO_WIDTH * 0.5,
+      890,
+      scene.letter.body,
+      scene.letter.accent,
+      720
+    );
+  }
+
+  // Mode HUD banner (Vogais / ABC Cantado / ABC dos Animais / Qual é a letra / Soletrando)
+  drawModeHud(ctx, scene, settings, localTime, dur, activeWord);
+
   // 3. Kids Channel Educational Label
   if (settings.showWordCards && settings.showLabels) {
-    const letterDef = LETTERS[scene.letter.letter];
     const styleName = STYLES.find((s) => s.id === scene.letter.style)?.n ?? scene.letter.style;
     const labelAlpha = Math.min(clamp01(localTime / 0.3), clamp01((dur - localTime) / 0.3));
 
@@ -1682,7 +2084,7 @@ export function renderFrameToCanvas(
     ctx.globalAlpha = labelAlpha;
     const cardX = 84;
     const cardY = 824;
-    const cardW = 520;
+    const cardW = 540;
     const cardH = 156;
 
     ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
@@ -1703,17 +2105,23 @@ export function renderFrameToCanvas(
     ctx.font = '700 66px "Bricolage Grotesque", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(letterDef.id, cardX + 76, cardY + 80);
+    ctx.fillText(isQuizRevealed ? letterDef.id : '?', cardX + 76, cardY + 80);
 
     ctx.textAlign = 'left';
     ctx.fillStyle = '#1e2623';
-    ctx.font = '700 44px "Bricolage Grotesque", sans-serif';
-    ctx.fillText(`${letterDef.id} de ${letterDef.exemplo}`, cardX + 150, cardY + 58);
+    ctx.font = '700 42px "Bricolage Grotesque", sans-serif';
+    ctx.fillText(
+      isQuizRevealed ? `${letterDef.id} de ${activeWord}` : 'Qual é a letra?',
+      cardX + 150,
+      cardY + 58
+    );
 
     ctx.fillStyle = '#56645e';
     ctx.font = '500 25px "DM Sans", sans-serif';
     ctx.fillText(
-      `${letterDef.nome} · ${scene.letter.paletteName} · ${styleName}`,
+      isQuizRevealed
+        ? `${letterDef.nome} · ${scene.letter.paletteName} · ${styleName}`
+        : `Observe a pista e tente adivinhar · ${styleName}`,
       cardX + 150,
       cardY + 106
     );
@@ -1732,7 +2140,7 @@ export function renderFrameToCanvas(
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(
-      `${scene.letter.letter} · ${sceneIndex + 1}/${scenes.length}`,
+      `${isQuizRevealed ? scene.letter.letter : '?'} · ${sceneIndex + 1}/${scenes.length}`,
       VIDEO_WIDTH - 161,
       81
     );

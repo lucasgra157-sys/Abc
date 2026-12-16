@@ -1,6 +1,13 @@
 import { memo } from 'react';
 import { Plus } from 'lucide-react';
-import { EXPRESSIONS, LETTER_IDS, LETTERS, PALS, STYLES } from '../lib/letterEngine';
+import {
+  EXPRESSIONS,
+  LETTER_IDS,
+  LETTERS,
+  PALS,
+  STYLES,
+  WORD_BANK,
+} from '../lib/letterEngine';
 import { LetterThumb } from './TimelineStrip';
 import type { LetterConfig, LetterId } from '../types/studio';
 
@@ -20,7 +27,7 @@ export const LetterCatalogSection = memo(function LetterCatalogSection({
           Alfabeto completo de A a Z
         </h2>
         <p className="mt-0.5 text-sm text-[#56645e]">
-          Todas as {LETTER_IDS.length} letras ilustradas com olhos e boca em estilos artesanais para a sequência do vídeo.
+          Todas as {LETTER_IDS.length} letras ilustradas com olhos, boca e 78 palavras (3 por letra com animais brasileiros) para a sequência do vídeo.
         </p>
       </div>
 
@@ -45,6 +52,7 @@ export const LetterCatalogSection = memo(function LetterCatalogSection({
           };
 
           const def = LETTERS[letterId];
+          const words = WORD_BANK[letterId];
 
           return (
             <div
@@ -54,9 +62,14 @@ export const LetterCatalogSection = memo(function LetterCatalogSection({
               <div>
                 <LetterThumb letterCfg={cfg} />
                 <h3 className="font-display mt-2.5 text-base font-bold text-[#1d2421]">
-                  {showWordCards ? `${def.id} · ${def.exemplo}` : def.nome}
+                  {showWordCards ? `${def.id} · ${words[0].word}` : def.nome}
                 </h3>
-                <p className="text-xs text-[#56645e]">
+                {showWordCards && (
+                  <p className="truncate text-xs font-medium text-[#2c7a73]">
+                    {words.map((w) => w.word).join(' · ')}
+                  </p>
+                )}
+                <p className="truncate text-xs text-[#56645e]">
                   {pal.n} · {styleEntry.n}
                 </p>
               </div>

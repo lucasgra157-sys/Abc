@@ -27,6 +27,7 @@ import type {
   LetterId,
   LetterStyleId,
   SceneItem,
+  SequenceOrderMode,
   ThumbnailBackdrop,
   ThumbnailConfig,
   ThumbnailLayout,
@@ -34,6 +35,7 @@ import type {
 
 interface ThumbnailSeoStudioProps {
   scenes: SceneItem[];
+  orderMode: SequenceOrderMode;
 }
 
 const LAYOUT_OPTIONS: { id: ThumbnailLayout; label: string }[] = [
@@ -91,6 +93,7 @@ function pickInitialLettersFromScenes(scenes: SceneItem[]): LetterConfig[] {
 
 export const ThumbnailSeoStudio = memo(function ThumbnailSeoStudio({
   scenes,
+  orderMode,
 }: ThumbnailSeoStudioProps) {
   const thumbCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -115,8 +118,8 @@ export const ThumbnailSeoStudio = memo(function ThumbnailSeoStudio({
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
   const generatedSeo = useMemo(
-    () => generateYoutubeSeoPackage(scenes, seoGoal, focusKeyword),
-    [scenes, seoGoal, focusKeyword]
+    () => generateYoutubeSeoPackage(scenes, seoGoal, focusKeyword, orderMode),
+    [scenes, seoGoal, focusKeyword, orderMode]
   );
 
   useEffect(() => {

@@ -7,7 +7,7 @@ import {
   renderLetterToCanvas,
 } from '../lib/letterEngine';
 import { formatTimecode } from '../lib/videoRenderer';
-import type { LetterConfig, SceneItem } from '../types/studio';
+import type { LetterConfig, SceneItem, SequenceOrderMode } from '../types/studio';
 
 interface LetterThumbProps {
   letterCfg: LetterConfig;
@@ -95,7 +95,7 @@ interface TimelineStripProps {
   scenes: SceneItem[];
   activeSceneIndex: number;
   totalDuration: number;
-  isAzOrder: boolean;
+  orderMode: SequenceOrderMode;
   showWordCards: boolean;
   onSelectScene: (index: number) => void;
   onRerollScene: (id: string) => void;
@@ -104,11 +104,21 @@ interface TimelineStripProps {
   onAddScene: () => void;
 }
 
+const MODE_SUBTITLE: Record<SequenceOrderMode, string> = {
+  az: 'em ordem alfabética A → Z',
+  aleatorio: 'em ordem aleatória',
+  soletrando: 'no modo Soletrando',
+  qual_letra: 'no desafio Qual é a letra?',
+  so_vogais: 'no modo Só vogais',
+  abc_cantado: 'no modo ABC cantado',
+  abc_animais: 'no ABC dos animais',
+};
+
 export const TimelineStrip = memo(function TimelineStrip({
   scenes,
   activeSceneIndex,
   totalDuration,
-  isAzOrder,
+  orderMode,
   showWordCards,
   onSelectScene,
   onRerollScene,
@@ -147,7 +157,7 @@ export const TimelineStrip = memo(function TimelineStrip({
             Sequência de cenas
           </h2>
           <p className="mt-0.5 text-sm text-[#56645e]">
-            {scenes.length} letras {isAzOrder ? 'de A a Z em ordem alfabética' : 'em ordem aleatória'} · Duração total{' '}
+            {scenes.length} {scenes.length === 1 ? 'cena' : 'cenas'} {MODE_SUBTITLE[orderMode]} · Duração total{' '}
             <span className="font-mono-nums font-semibold text-[#1d2421]">
               {formatTimecode(totalDuration)}
             </span>{' '}
@@ -234,7 +244,7 @@ export const TimelineStrip = memo(function TimelineStrip({
                   <LetterThumb letterCfg={scene.letter} />
                   <div className="mt-2 flex items-baseline justify-between gap-1">
                     <span className="truncate text-sm font-semibold text-[#1d2421]">
-                      {showWordCards ? `${def.id} · ${def.exemplo}` : def.nome}
+                      {showWordCards ? `${def.id} · ${scene.word || def.exemplo}` : def.nome}
                     </span>
                     <span className="font-mono-nums shrink-0 text-[11px] text-[#56645e]">
                       {formatTimecode(start)}

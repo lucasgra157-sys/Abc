@@ -7,6 +7,7 @@ import {
   ORNS,
   PALS,
   STYLES,
+  getWordOptions,
 } from '../lib/letterEngine';
 import {
   ENTRANCE_ANIMS,
@@ -56,10 +57,15 @@ export function SceneEditorModal({
   }));
 
   const updateLetter = (patch: Partial<SceneItem['letter']>) => {
-    setDraft((prev) => ({
-      ...prev,
-      letter: { ...prev.letter, ...patch },
-    }));
+    setDraft((prev) => {
+      const nextLetter = { ...prev.letter, ...patch };
+      const letterChanged = patch.letter && patch.letter !== prev.letter.letter;
+      return {
+        ...prev,
+        letter: nextLetter,
+        word: letterChanged ? getWordOptions(patch.letter!)[0].word : prev.word,
+      };
+    });
   };
 
   const selectPalette = (idx: number) => {
@@ -76,6 +82,8 @@ export function SceneEditorModal({
   };
 
   const letterDef = LETTERS[draft.letter.letter];
+  const wordOptions = getWordOptions(draft.letter.letter);
+  const activeWord = draft.word || letterDef.exemplo;
 
   return (
     <div
@@ -104,7 +112,7 @@ export function SceneEditorModal({
             <LetterThumb letterCfg={draft.letter} />
             <div className="text-center">
               <p className="font-display text-base font-bold text-[#1d2421]">
-                {showWordCards ? `${letterDef.nome} · ${letterDef.exemplo}` : letterDef.nome}
+                {showWordCards ? `${letterDef.nome} · ${activeWord}` : letterDef.nome}
               </p>
               <p className="text-xs text-[#56645e]">
                 {draft.letter.paletteName} ·{' '}
@@ -136,6 +144,36 @@ export function SceneEditorModal({
                 ))}
               </div>
             </div>
+
+            {showWordCards && (
+              <div className="flex flex-col gap-1.5">
+                <span className="text-xs font-bold tracking-wider text-[#56645e] uppercase">
+                  Palavra ilustrada ({draft.letter.letter})
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {wordOptions.map((opt) => {
+                    const selected = activeWord === opt.word;
+                    return (
+                      <button
+                        key={opt.word}
+                        type="button"
+                        onClick={() =>
+                          setDraft((prev) => ({ ...prev, word: opt.word }))
+                        }
+                        className={`cursor-pointer whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium ${
+                          selected
+                            ? 'border-[#2c7a73] bg-[#2c7a73] text-white'
+                            : 'border-[#d6dcd4] bg-[#f8faf7] text-[#1d2421]'
+                        }`}
+                      >
+                        {opt.word}
+                        {opt.isBrazilianAnimal ? ' · Fauna BR' : ''}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Style */}
             <div className="flex flex-col gap-1.5">
